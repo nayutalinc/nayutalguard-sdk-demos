@@ -7,27 +7,27 @@ a single screen — a scan button and streaming results — showing the complete
 integration story: embed the artifact, inject credentials at build time, run a
 scan, consume the event stream.
 
-Both demos build against **SDK 1.11.0** and print results in **schema 1.8.0**.
+Both demos build against **SDK 1.11.1** and print results in **schema 1.8.0**.
 
 They also show how a host uses the current API: init failure, feed state, could-not-measure reasons, observations, and the optional configuration fields added in 1.8.0 (a DNS baseline, the certificate check left on, a request-header provider).
 
 | Demo | Platform | Consumes |
 |---|---|---|
-| [`android/demo`](android/demo/) | Android (Kotlin) | `nayutal-sdk-1.11.0.aar` in `libs/` |
+| [`android/demo`](android/demo/) | Android (Kotlin) | `nayutal-sdk-1.11.1.aar` in `libs/` |
 | [`ios/SDKDemo`](ios/SDKDemo/) | iOS (Swift, XcodeGen) | `NayutalSDK.xcframework` in `Frameworks/` |
 
 ## The artifacts
 
 The SDK package is delivered to integrators by Nayutal. Verify the artifact you
-received against the published hashes before embedding; the values for 1.11.0 are:
+received against the published hashes before embedding; the values for 1.11.1 are:
 
 | Artifact | SHA-256 |
 |---|---|
-| `nayutal-sdk-1.11.0.aar` | `1e84e6ab6271c8d42fea97eae627337b5447cc9561d6dd8aab73655ea447e835` |
-| `NayutalSDK-1.11.0.xcframework.zip` | `dcb9e721ee74306f7409e426d9d33c4158f29f7d6b0e72b51a023de1e85da758` |
+| `nayutal-sdk-1.11.1.aar` | `487d40f03dcbf431de08f0f0d3588e125fb04f532942feda560e88b8426b5f0e` |
+| `NayutalSDK-1.11.1.xcframework.zip` | `04d8caaf66736a8c209d461a17628b47ca1d988142b77486b7b6466554e94f4e` |
 
 ```bash
-shasum -a 256 nayutal-sdk-1.11.0.aar NayutalSDK-1.11.0.xcframework.zip
+shasum -a 256 nayutal-sdk-1.11.1.aar NayutalSDK-1.11.1.xcframework.zip
 ```
 
 The same table for every release is published at
