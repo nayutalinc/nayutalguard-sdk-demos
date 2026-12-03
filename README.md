@@ -4,36 +4,58 @@
 
 Two minimal host applications for the NayutalGuard SDK, one per platform. Each is
 a single screen — a scan button and streaming results — showing the complete
-integration story: embed the artifact, inject credentials at build time, run a
+integration story: link the artifact, inject credentials at build time, run a
 scan, consume the event stream.
 
-Both demos build against **SDK 1.11.1** and print results in **schema 1.8.0**.
+Both demos build against **SDK 1.13.0** and print results in **schema 1.8.0**.
+
+The iOS demo links the **static** SDK into a framework of its own, `DemoScanKit`, and the app calls that framework: the case that INTEGRATION.md's "Linking the static XCFramework" describes. It needs Xcode 27.0 or later.
 
 They also show how a host uses the current API: init failure, feed state, could-not-measure reasons, observations, and the optional configuration fields added in 1.8.0 (a DNS baseline, the certificate check left on, a request-header provider).
 
 | Demo | Platform | Consumes |
 |---|---|---|
-| [`android/demo`](android/demo/) | Android (Kotlin) | `nayutal-sdk-1.11.1.aar` in `libs/` |
-| [`ios/SDKDemo`](ios/SDKDemo/) | iOS (Swift, XcodeGen) | `NayutalSDK.xcframework` in `Frameworks/` |
+| [`android/demo`](android/demo/) | Android (Kotlin) | `nayutal-sdk-1.13.0.aar` in `libs/` |
+| [`ios/SDKDemo`](ios/SDKDemo/) | iOS (Swift, XcodeGen) | the static `NayutalSDK.xcframework` in `Frameworks/`, linked into `DemoScanKit` |
 
 ## The artifacts
 
-The SDK package is delivered to integrators by Nayutal. Verify the artifact you
-received against the published hashes before embedding; the values for 1.11.1 are:
+The SDK package is delivered to integrators by Nayutal, and the artifacts are also
+published, with a `SHA256SUMS` file, at `https://docs.nayutalguard.com/downloads/sdk/1.13.0/`.
+Verify the artifact you have against the published hashes before you use it; the
+values for 1.13.0 are:
 
 | Artifact | SHA-256 |
 |---|---|
-| `nayutal-sdk-1.11.1.aar` | `487d40f03dcbf431de08f0f0d3588e125fb04f532942feda560e88b8426b5f0e` |
-| `NayutalSDK-1.11.1.xcframework.zip` | `04d8caaf66736a8c209d461a17628b47ca1d988142b77486b7b6466554e94f4e` |
+| `nayutal-sdk-1.13.0.aar` | `b4fba669ef5313a69cc10f82f40b641ccbeaaa0cac64aa1d8d97479a2173d6e6` |
+| `NayutalSDK-1.13.0.xcframework.zip` | `939dfee8651f208b80a4eb0fdfbe1e8b89d676a197c7acc648ef655f94f7df18` |
+| `NayutalSDK-1.13.0-static.xcframework.zip` | `aed6cb727f450df27aa9ae8e080d94bcf6d9ec25777420ca1b62e07b6f099358` |
 
 ```bash
-shasum -a 256 nayutal-sdk-1.11.1.aar NayutalSDK-1.11.1.xcframework.zip
+shasum -a 256 nayutal-sdk-1.13.0.aar NayutalSDK-1.13.0-static.xcframework.zip
 ```
+
+The iOS demo uses the static zip. `NayutalSDK-1.13.0.xcframework.zip` is the dynamic
+form, for an app that embeds the SDK itself (Embed & Sign).
 
 The same table for every release is published at
 **https://docs.nayutalguard.com/release-notes/**.
 
 Full integration documentation: **https://docs.nayutalguard.com/**
+
+## Linking the static SDK into your own framework (iOS)
+
+The iOS demo follows these steps; its README shows each one in the demo.
+
+1. Download `NayutalSDK-<version>-static.xcframework.zip`, with `SHA256SUMS`, from `https://docs.nayutalguard.com/downloads/sdk/<version>/`. Before you unzip it, `grep ' NayutalSDK-<version>-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c -` must print `OK`, and the value must equal the one in the release notes.
+2. In your framework target, add `NayutalSDK.xcframework` under General, Frameworks and Libraries, and set it to Do Not Embed. The SDK's code is linked into your framework's binary. Embed & Sign is for the dynamic form only.
+3. Do not add `NayutalSDK.xcframework` to your app target, or to any other target in the same app. The app embeds your framework (Embed & Sign) and nothing of ours.
+4. A unit-test target for your framework links your framework, not the SDK. Its files may import `NayutalSDK`: Xcode finds the module among the build products, and the tests use the SDK code inside your framework. Adding the XCFramework to the test target too puts a second copy in the test process.
+5. Xcode links the system frameworks the SDK needs for you; you add none of them.
+
+Use `internal import NayutalSDK`, in either language mode, in every file of your framework that imports it, and use none of its types in your public declarations. A plain `import NayutalSDK` in another file of the same framework fails the build ("ambiguous implicit access level").
+
+Linked statically, the SDK's code becomes part of your framework's binary, so your framework's own `PrivacyInfo.xcprivacy` must carry the SDK's entries. They go inside the file's top-level dictionary. The file belongs to your framework target (create it with Xcode's App Privacy file template), which places it at the root of your framework's bundle. The demo's is `ios/SDKDemo/Sources/PrivacyInfo.xcprivacy`; INTEGRATION.md lists the entries.
 
 ## Where to go next
 

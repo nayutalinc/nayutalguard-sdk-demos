@@ -1,117 +1,71 @@
-import SwiftUI
+internal import NayutalSDK
+import Foundation
 import UIKit
 import Network
-import NayutalSDK
 
-/// Minimal HOST app for the Nayutal SDK — the integration story:
-/// a package dependency, a config with endpoint + key, one call per scan.
-/// The SDK fetches its own data feeds (spec §6.2); this host implements
-/// NOTHING but gathering device facts and rendering results.
-/// Mirror of android/demo's MainActivity.
-@main
-struct SDKDemoApp: App {
-    var body: some Scene {
-        WindowGroup { ContentView() }
-    }
-}
-
-struct ContentView: View {
-    @StateObject private var model = ScanModel()
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Button(model.scanning ? "Scanning…" : "Run Scan") {
-                model.runScan()
-            }
-            .disabled(model.scanning)
-            .frame(maxWidth: .infinity)
-            .padding()
-            .background(Color.accentColor.opacity(0.15))
-
-            ScrollView {
-                Text(model.output)
-                    .font(.system(size: 13, design: .monospaced))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
-            }
-        }
-        .onAppear {
-            // Smoke-test hook: `simctl launch ... --autorun` runs one scan
-            // on launch. Interactive use is unchanged.
-            if ProcessInfo.processInfo.arguments.contains("--autorun") && !model.scanning {
-                model.runScan()
-            }
-        }
-    }
-}
-
+/// DemoScanKit: the demo's own framework, the shape the integration guide's "Linking the static XCFramework" describes.
+/// The STATIC SDK is linked into this framework and nowhere else (one copy per process), it is imported `internal`
+/// in every file, and no SDK type appears in a public declaration: the app sees strings and `DemoScan`, never
+/// `NayutalSDK`. A host that embeds the dynamic SDK in its app writes the same calls; only where they live differs.
 @MainActor
-final class ScanModel: ObservableObject {
-    @Published var output = """
-    Press Run Scan.
+public final class DemoScan {
+    /// nil when the SDK accepted the configuration; otherwise the message the app shows instead of scanning.
+    public let setupError: String?
+    private let scanner: NayutalScanner?
 
-    This host supplies NOTHING but device facts — the SDK fetches its \
-    own feeds from the Nayutal backend (spec §6.2).
-    """
-    @Published var scanning = false
-
-    // The integration surface: endpoint + this integration's key, plus the
-    // optional fields in DemoSdkConfig.swift. Both arrive via Secrets.xcconfig
-    // -> Info.plist at build time, never from source. A missing or blank key,
-    // or a DNS baseline the SDK refuses, is a configuration error:
-    // make(config:) throws it at startup, and this host shows it instead of
-    // scanning (spec §6.2 - never a silent fallback, never "protected").
-    private lazy var built: Result<NayutalScanner, Error> = {
-        let info = Bundle.main.infoDictionary ?? [:]
-        return Result {
-            try NayutalScanner.make(config: DemoSdkConfig.make(
-                baseUrl: info["NayutalBaseUrl"] as? String ?? "",
-                apiKey: info["NayutalApiKey"] as? String ?? ""
-            ))
-        }
-    }()
-
-    func runScan() {
-        let scanner: NayutalScanner
-        switch built {
-        case .success(let s):
-            scanner = s
-        case .failure(NayutalConfigurationError.apiKeyMissingOrEmpty):
-            output = "SDK init failed: API key missing or empty.\nSet NayutalApiKey in Secrets.xcconfig; no scan runs without it."
-            return
-        case .failure(NayutalConfigurationError.dnsBaselineInvalid(let reason)):
+    /// The integration surface: endpoint + this integration's key, plus the optional fields in DemoSdkConfig.swift.
+    /// A missing or blank key, or a DNS baseline the SDK refuses, is a configuration error: make(config:) throws it at
+    /// startup, and this host shows it instead of scanning (spec §6.2 - never a silent fallback, never "protected").
+    public init(baseUrl: String, apiKey: String) {
+        do {
+            scanner = try NayutalScanner.make(config: DemoSdkConfig.make(baseUrl: baseUrl, apiKey: apiKey))
+            setupError = nil
+        } catch NayutalConfigurationError.apiKeyMissingOrEmpty {
+            scanner = nil
+            setupError = "SDK init failed: API key missing or empty.\nSet NayutalApiKey in Secrets.xcconfig; no scan runs without it."
+        } catch NayutalConfigurationError.dnsBaselineInvalid(let reason) {
             // The reason names the rule broken, never the value.
-            output = "SDK init failed: \(reason)"
-            return
-        case .failure(let error):
-            output = "SDK init failed: \(error)"
-            return
+            scanner = nil
+            setupError = "SDK init failed: \(reason)"
+        } catch {
+            scanner = nil
+            setupError = "SDK init failed: \(error)"
         }
-        scanning = true
-        output = ""
-        Task {
-            var progress = ""
-            // The streaming API: findings render the moment each mechanism
-            // completes — no waiting for the slowest.
-            for await event in scanner.runScanStreaming(
-                environment: Self.gatherEnvironment(),
-                deviceInfo: Self.gatherDeviceInfo()
-            ) {
-                switch event {
-                case .scanStarted(let scanId, _):
-                    progress += "scan \(scanId.prefix(8)) started…\n"
-                case .contextClassified(let ctx):
-                    progress += "network: \(ctx.type.rawValue) (multiplier \(ctx.riskMultiplier))\n"
-                case .findingReady(let f):
-                    progress += "\(f.mechanism.rawValue) done: raw=\(f.rawSeverity) adjusted=\(f.adjustedSeverity) [\(f.status.rawValue)]\n"
-                case .scanCompleted(let result):
-                    progress += "\n" + Self.render(result)
-                    progress += "\n-- vpn reading (host probe) --\n"
-                    progress += Self.describe(await DemoVpnProbe().vpnReading()) + "\n"
+    }
+
+    /// Runs one scan. Each element is the whole text so far: findings render the moment each mechanism completes,
+    /// with no waiting for the slowest (the streaming API).
+    public func run() -> AsyncStream<String> {
+        guard let scanner else {
+            let message = setupError ?? "SDK init failed"
+            return AsyncStream { $0.yield(message); $0.finish() }
+        }
+        let environment = Self.gatherEnvironment()
+        let deviceInfo = Self.gatherDeviceInfo()
+        return AsyncStream { continuation in
+            let task = Task { @MainActor in
+                var progress = ""
+                for await event in scanner.runScanStreaming(environment: environment, deviceInfo: deviceInfo) {
+                    switch event {
+                    case .scanStarted(let scanId, _):
+                        progress += "scan \(scanId.prefix(8)) started…\n"
+                    case .contextClassified(let ctx):
+                        progress += "network: \(ctx.type.rawValue) (multiplier \(ctx.riskMultiplier))\n"
+                    case .findingReady(let f):
+                        progress += "\(f.mechanism.rawValue) done: raw=\(f.rawSeverity) adjusted=\(f.adjustedSeverity) [\(f.status.rawValue)]\n"
+                    case .scanCompleted(let result):
+                        progress += "\n" + Self.render(result)
+                        progress += "\n-- vpn reading (host probe) --\n"
+                        progress += Self.describe(await DemoVpnProbe().vpnReading()) + "\n"
+                    @unknown default:
+                        // An event a later SDK adds: this demo shows nothing for it.
+                        break
+                    }
+                    continuation.yield(progress)
                 }
-                output = progress
+                continuation.finish()
             }
-            scanning = false
+            continuation.onTermination = { _ in task.cancel() }
         }
     }
 

@@ -1,8 +1,12 @@
 # SDKDemo — minimal HOST app for NayutalSDK, iOS twin of android/demo.
 # Regenerate the Xcode project with:  xcodegen generate
 #
-# Standalone: consumes the SHIPPED NayutalSDK.xcframework from Frameworks/,
+# Standalone: consumes the SHIPPED static NayutalSDK.xcframework from Frameworks/,
 # not a local package path, so this builds from a bare clone outside our repo.
+#
+# The shape is the integration guide's "Linking the static XCFramework": the app
+# calls DemoScanKit, a framework of its own, and the static SDK is linked into
+# that framework only. The app never links or embeds the SDK.
 #
 # Credentials come from Secrets.xcconfig (gitignored — copy the .example),
 # flow into Info.plist at build time, and are read by the app at launch.
@@ -16,19 +20,35 @@ configFiles:
   Debug: Secrets.xcconfig
   Release: Secrets.xcconfig
 targets:
-  SDKDemo:
-    type: application
+  # The demo's own framework: every SDK call lives here (Sources/), imported `internal`.
+  DemoScanKit:
+    type: framework
     platform: iOS
     sources: [Sources]
     dependencies:
-      # The SHIPPED XCFramework. Download it from the sdk-v1.11.1 release and
-      # unzip it into Frameworks/ — see README.md. Not committed: you are meant
-      # to verify its SHA-256 against the release notes first.
+      # The SHIPPED STATIC XCFramework (NayutalSDK-<version>-static.xcframework.zip).
+      # Download it and unzip it into Frameworks/ — see README.md. Not committed: you are
+      # meant to verify its SHA-256 first.
       #
-      # embed: the framework is a DYNAMIC library — without embedding, the app
-      # dyld-crashes at launch on device (simulator masks it via an rpath).
+      # embed: false — the framework is a STATIC library: it is linked into this
+      # framework's binary and never copied into the app as a framework of its own
+      # (Xcode: Frameworks and Libraries -> Do Not Embed).
       - framework: Frameworks/NayutalSDK.xcframework
-        embed: true
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nayutal.sdkdemo.scankit
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.9"
+  SDKDemo:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      # The app's own framework, embedded (Embed & Sign). Nothing else: no SDK here.
+      - target: DemoScanKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nayutal.sdkdemo
@@ -45,13 +65,14 @@ targets:
     scheme:
       testTargets: [SDKDemoTests]
   # The demo's configuration test: its SDK configuration never turns the certificate check off.
+  # It links DemoScanKit and reads the SDK's types through it: the SDK is not linked a second time.
   SDKDemoTests:
     type: bundle.unit-test
     platform: iOS
     sources: [Tests]
     dependencies:
       - target: SDKDemo
-      - framework: Frameworks/NayutalSDK.xcframework
+      - target: DemoScanKit
         embed: false
     settings:
       base:

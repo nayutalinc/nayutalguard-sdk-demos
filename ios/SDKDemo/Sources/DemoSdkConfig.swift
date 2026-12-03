@@ -1,4 +1,4 @@
-import NayutalSDK
+internal import NayutalSDK
 
 /// The configuration this demo hands the SDK. Only `baseUrl` and `apiKey` are required; the three fields below are
 /// optional (SDK 1.8.0) and are written out so an integrator can see them. Its unit test reads this function back.

@@ -1,6 +1,6 @@
 import XCTest
 import NayutalSDK
-@testable import SDKDemo
+@testable import DemoScanKit
 
 /// The configuration this demo hands the SDK, read back from the function the app itself calls.
 ///

@@ -1,46 +1,50 @@
-<!-- en-source: ios/SDKDemo/README.md sha256:04a93057347cffad33386a22cb27f420283a9c32ce898b6ee3b21b10a299d26a -->
+<!-- en-source: ios/SDKDemo/README.md sha256:c5c44032de2c893d473fbe34d5d5f77d7220b391ac9029878d7dc52c3123b576 -->
 # NayutalGuard SDK — iOS デモ
 
 English: [README.md](README.md)
 
 > この日本語版は英語版（README.md）から翻訳したものです。英語版が正本です。コード、パス、バージョン、ハッシュ値、リンク先が英語版と同一であることを CI が検証しています。
 
-SDK を組み込む一連の流れを示す最小限のホストアプリです。端末の情報を集め、SDK に渡し、検出結果を表示します。SwiftUI のファイル 1 つだけで構成しています。主役は組み込みであってアプリではありません。
+SDK を組み込む一連の流れを示す最小限のホストアプリです。端末の情報を集め、SDK に渡し、検出結果を表示します。主役は組み込みであってアプリではありません。
+
+**静的** SDK を独自のフレームワーク `DemoScanKit`（`Sources/`）にリンクし、アプリ（`App/`）はそのフレームワークを呼び出します。INTEGRATION.md の「Linking the static XCFramework」が説明している構成です。アプリは SDK を import も、リンクも、埋め込みもしません。
 
 このプロジェクトは**単独で**ビルドできます。お客様と同じ方法で、出荷済みの XCFramework を組み込んでいます。ここでビルドできるものは、お客様の環境でもビルドできます。
 
 ## 前提条件
 
-- Xcode 16 以降（デプロイメントターゲットは iOS 16.0）
+- Xcode 27.0 以降。SDK のどちらの形式でも同じです（デプロイメントターゲットは iOS 16.0）
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) — `brew install xcodegen`
 
 Xcode プロジェクトはコミットせず、`project.yml` から生成します。古い `.pbxproj` をマージする必要はありません。
 
 ## 1. SDK の成果物を入手する
 
-`NayutalSDK-1.11.1.xcframework.zip` の入手先は次の 2 つのいずれかで、内容は同じバイト列です。
+デモは静的形式 `NayutalSDK-1.13.0-static.xcframework.zip` を使います。入手先は次の 3 つのいずれかで、内容は同じバイト列です。
 
-- 組み込みの際に Nayutal からお渡しした SDK パッケージ（通常はこちらです）
-- **sdk-v1.11.1** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
+- 組み込みの際に Nayutal からお渡しした SDK パッケージ
+- `https://docs.nayutalguard.com/downloads/sdk/1.13.0/`（`SHA256SUMS` も同じ場所にあります）
+- **sdk-v1.13.0** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
 
 ```text
-https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.11.1
+https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.13.0
 ```
 
 いずれの場合も、組み込む前に手順 2 で公開されているハッシュ値の一覧表と照合してください。
 
 ## 2. 使う前に検証する
 
-リリースノートには成果物ごとに SHA-256 を掲載しています。ダウンロードしたファイルをそのページの値と照合してください。
+リリースノートには成果物ごとに SHA-256 を掲載しています。ダウンロードしたファイルをそのページの値と照合してください。ドキュメントサイトからダウンロードした場合は `SHA256SUMS` とも照合してください。
 
 ```bash
-shasum -a 256 NayutalSDK-1.11.1.xcframework.zip
+shasum -a 256 NayutalSDK-1.13.0-static.xcframework.zip
+grep ' NayutalSDK-1.13.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c -
 ```
 
-`NayutalSDK-1.11.1.xcframework.zip` の期待値:
+`NayutalSDK-1.13.0-static.xcframework.zip` の期待値:
 
 ```text
-04d8caaf66736a8c209d461a17628b47ca1d988142b77486b7b6466554e94f4e
+aed6cb727f450df27aa9ae8e080d94bcf6d9ec25777420ca1b62e07b6f099358
 ```
 
 一致しない場合は作業を止めて、私たちにご連絡ください。その成果物に対してビルドしないでください。
@@ -49,10 +53,23 @@ shasum -a 256 NayutalSDK-1.11.1.xcframework.zip
 
 ```bash
 mkdir -p Frameworks
-unzip NayutalSDK-1.11.1.xcframework.zip -d Frameworks/
+unzip NayutalSDK-1.13.0-static.xcframework.zip -d Frameworks/
 ```
 
 `Frameworks/NayutalSDK.xcframework` ができていれば完了です。このパスは意図的に gitignore しています。成果物はダウンロードして検証するものであり、コミットするものではありません。
+
+## デモが静的 SDK をリンクする方法
+
+INTEGRATION.md の手順です。`project.yml` と `Sources/` がこれを実行しています。
+
+- フレームワークのターゲットで、General の Frameworks and Libraries に `NayutalSDK.xcframework` を追加し、Do Not Embed に設定します。SDK のコードはフレームワークのバイナリにリンクされます。Embed & Sign は動的形式専用です。このデモでは、`DemoScanKit` ターゲットが xcframework を `embed: false` で指定しています。
+- `NayutalSDK.xcframework` をアプリのターゲットにも、同じアプリに含まれる他のターゲットにも追加しないでください。アプリはお客様のフレームワークを埋め込み（Embed & Sign）、私たちのものは何も埋め込みません。このデモでは、`SDKDemo` ターゲットは `DemoScanKit` だけに依存しています。
+- フレームワークの単体テストのターゲットは、SDK ではなくお客様のフレームワークをリンクします。そのファイルは `NayutalSDK` を import できます。Xcode はビルド成果物の中からモジュールを見つけ、テストはフレームワークの中の SDK のコードを使います。テストのターゲットにも XCFramework を追加すると、テストのプロセスに 2 つ目のコピーが入ります。このデモでは、`SDKDemoTests` が `DemoScanKit` をリンクし、`NayutalSDK` を import しています。
+- SDK が必要とするシステムフレームワークは Xcode がリンクします。お客様が追加するものはありません。
+- フレームワークの中で SDK を import するすべてのファイルで、どちらの言語モードでも `internal import NayutalSDK` を使い、公開する宣言には SDK の型を使わないでください。同じフレームワークの別のファイルに通常の `import NayutalSDK` があると、ビルドが失敗します（"ambiguous implicit access level"）。このデモでは `Sources/` の 2 つのファイルがそうしており、アプリから見えるのは `DemoScan` と文字列だけです。
+- 静的にリンクすると SDK のコードはお客様のフレームワークのバイナリの一部になるため、フレームワーク自身の `PrivacyInfo.xcprivacy` に SDK の項目を含める必要があります。項目はファイルの最上位の辞書の中に入れます。ファイルはフレームワークのターゲットに属し（Xcode の App Privacy ファイルテンプレートで作成します）、フレームワークのバンドルの直下に置かれます。このデモでは `Sources/PrivacyInfo.xcprivacy` で、INTEGRATION.md から写しています。
+
+SDK をアプリ自身に埋め込む場合は動的形式 `NayutalSDK-1.13.0.xcframework.zip` を使い、アプリのターゲットで Embed & Sign にします。INTEGRATION.md の iOS のセクションで説明しています。
 
 ## 4. API キーを渡す
 
@@ -97,7 +114,7 @@ xcodebuild -project SDKDemo.xcodeproj -scheme SDKDemo \
 
 デモは現行 API のホスト側の使い方も示します。キーがない場合は `NayutalConfigurationError` として通知されてスキャンは実行されません。`feeds` は各フィードの状態を報告します。測定できなかった検出は状態と理由を表示します（サインインページの背後で保留された D2 は `captive_portal` を報告します）。`weak_key:<host>` のような `observations` は、深刻度を変えずにそのまま表示します。ホストの `SDKActiveVpnProbe` は `vpnReading()` を実装し、読み取りに失敗した場合は `.noVpn` ではなく `.unknown` を返します。
 
-`DemoSdkConfig.swift` の SDK 設定には、1.8.0 で追加された 3 つの任意項目も明示しています。SDK の組み込みの値を指定した `dnsBaseline`、有効のままの `certificateCheck`、そしてベース URL への SDK の呼び出しに固定のテスト用ヘッダー `X-Demo-Client` を 1 つ追加する `requestHeaders` プロバイダーです。ネットワークのセクションには、各スキャンが使った DNS の基準が表示されます。基準を指定すると、項目を指定しない場合と 1 点だけ動作が異なります。指定したサーバーが端末自身の DNS サーバーである場合、そのスキャンではそのサーバーに問い合わせません。
+`Sources/DemoSdkConfig.swift` の SDK 設定には、1.8.0 で追加された 3 つの任意項目も明示しています。SDK の組み込みの値を指定した `dnsBaseline`、有効のままの `certificateCheck`、そしてベース URL への SDK の呼び出しに固定のテスト用ヘッダー `X-Demo-Client` を 1 つ追加する `requestHeaders` プロバイダーです。ネットワークのセクションには、各スキャンが使った DNS の基準が表示されます。基準を指定すると、項目を指定しない場合と 1 点だけ動作が異なります。指定したサーバーが端末自身の DNS サーバーである場合、そのスキャンではそのサーバーに問い合わせません。
 
 デモが証明書チェックを無効にすることはありません。単体テスト（`SDKDemoTests` ターゲット）がそれを確認し、`certificateCheck` に `true` 以外を渡すデモのソースは CI が拒否します（`scripts/check-certificate-check.mjs`）。
 

@@ -3,15 +3,20 @@
 日本語版: [README.ja.md](README.ja.md)
 
 A minimal host app showing an end-to-end SDK integration: it gathers device
-facts, hands them to the SDK, and renders the findings. One SwiftUI file — the
-integration is the point, not the app.
+facts, hands them to the SDK, and renders the findings. The integration is the
+point, not the app.
+
+It links the **static** SDK into a framework of its own, `DemoScanKit`
+(`Sources/`), and the app (`App/`) calls that framework: the case that
+INTEGRATION.md's "Linking the static XCFramework" describes. The app never
+imports, links or embeds the SDK.
 
 This project is **standalone**. It consumes the shipped XCFramework the same way
 you will, so what builds here is what builds for you.
 
 ## Prerequisites
 
-- Xcode 16 or newer (deployment target iOS 16.0)
+- Xcode 27.0 or later, for either form of the SDK (deployment target iOS 16.0)
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) — `brew install xcodegen`
 
 The Xcode project is generated from `project.yml` rather than committed, so
@@ -19,14 +24,15 @@ there is no stale `.pbxproj` to merge.
 
 ## 1. Get the SDK artifact
 
-`NayutalSDK-1.11.1.xcframework.zip` comes from one of two places, and the bytes are the same:
+The demo uses the static form, `NayutalSDK-1.13.0-static.xcframework.zip`. It comes from one of three places, and the bytes are the same:
 
-- the SDK package Nayutal handed you with your integration (the usual path), or
-- the assets of the **sdk-v1.11.1** GitHub release, if your integration includes
+- the SDK package Nayutal handed you with your integration,
+- `https://docs.nayutalguard.com/downloads/sdk/1.13.0/`, with its `SHA256SUMS`, or
+- the assets of the **sdk-v1.13.0** GitHub release, if your integration includes
   access to the `nayutalguard` repository (the page is not public):
 
 ```text
-https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.11.1
+https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.13.0
 ```
 
 Either way, verify the file against the published hash table in step 2 before
@@ -35,16 +41,18 @@ embedding it.
 ## 2. Verify it before you use it
 
 The release notes publish a SHA-256 for every artifact. Check the file you
-downloaded against the value on that page:
+downloaded against the value on that page, and against `SHA256SUMS` if you
+downloaded it from the documentation site:
 
 ```bash
-shasum -a 256 NayutalSDK-1.11.1.xcframework.zip
+shasum -a 256 NayutalSDK-1.13.0-static.xcframework.zip
+grep ' NayutalSDK-1.13.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c -
 ```
 
-Expected for `NayutalSDK-1.11.1.xcframework.zip`:
+Expected for `NayutalSDK-1.13.0-static.xcframework.zip`:
 
 ```text
-04d8caaf66736a8c209d461a17628b47ca1d988142b77486b7b6466554e94f4e
+aed6cb727f450df27aa9ae8e080d94bcf6d9ec25777420ca1b62e07b6f099358
 ```
 
 If it does not match, stop and tell us. Do not build against it.
@@ -53,11 +61,24 @@ If it does not match, stop and tell us. Do not build against it.
 
 ```bash
 mkdir -p Frameworks
-unzip NayutalSDK-1.11.1.xcframework.zip -d Frameworks/
+unzip NayutalSDK-1.13.0-static.xcframework.zip -d Frameworks/
 ```
 
 You should end up with `Frameworks/NayutalSDK.xcframework`. That path is
 gitignored on purpose: the artifact is downloaded and verified, never committed.
+
+## How the demo links the static SDK
+
+These are INTEGRATION.md's steps; `project.yml` and `Sources/` carry them out.
+
+- In your framework target, add `NayutalSDK.xcframework` under General, Frameworks and Libraries, and set it to Do Not Embed. The SDK's code is linked into your framework's binary. Embed & Sign is for the dynamic form only. Here: the `DemoScanKit` target lists the xcframework with `embed: false`.
+- Do not add `NayutalSDK.xcframework` to your app target, or to any other target in the same app. The app embeds your framework (Embed & Sign) and nothing of ours. Here: the `SDKDemo` target depends on `DemoScanKit` only.
+- A unit-test target for your framework links your framework, not the SDK. Its files may import `NayutalSDK`: Xcode finds the module among the build products, and the tests use the SDK code inside your framework. Adding the XCFramework to the test target too puts a second copy in the test process. Here: `SDKDemoTests` links `DemoScanKit` and imports `NayutalSDK`.
+- Xcode links the system frameworks the SDK needs for you; you add none of them.
+- Use `internal import NayutalSDK`, in either language mode, in every file of your framework that imports it, and use none of its types in your public declarations. A plain `import NayutalSDK` in another file of the same framework fails the build ("ambiguous implicit access level"). Here: both files in `Sources/`; the app sees `DemoScan` and strings only.
+- Linked statically, the SDK's code becomes part of your framework's binary, so your framework's own `PrivacyInfo.xcprivacy` must carry the SDK's entries. They go inside the file's top-level dictionary. The file belongs to your framework target (create it with Xcode's App Privacy file template), which places it at the root of your framework's bundle. Here: `Sources/PrivacyInfo.xcprivacy`, copied from INTEGRATION.md.
+
+An app that embeds the SDK itself uses the dynamic form, `NayutalSDK-1.13.0.xcframework.zip`, with Embed & Sign in the app target; INTEGRATION.md's iOS section covers it.
 
 ## 4. Supply your API key
 
@@ -109,7 +130,7 @@ trust-store enumeration, and the SDK says so rather than guessing.
 
 The demo also shows the host side of the current API: a missing key surfaces as `NayutalConfigurationError` and no scan runs, `feeds` reports each feed's state, findings that did not measure show their status and reason (a D2 check held behind a sign-in page reports `captive_portal`), `observations` such as `weak_key:<host>` are printed without changing any severity, and a host `SDKActiveVpnProbe` implements `vpnReading()` so a read that fails answers `.unknown`, never `.noVpn`.
 
-Its SDK configuration, in `DemoSdkConfig.swift`, also writes out the three optional fields added in 1.8.0: `dnsBaseline` at the SDK's built-in values, `certificateCheck` left on, and a `requestHeaders` provider that adds one fixed test header, `X-Demo-Client`, to the SDK's calls to the base URL. The network section prints the DNS baseline each scan used. Naming a baseline differs from leaving the field unset in one way: a named server that is the phone's own DNS server is not queried in that scan.
+Its SDK configuration, in `Sources/DemoSdkConfig.swift`, also writes out the three optional fields added in 1.8.0: `dnsBaseline` at the SDK's built-in values, `certificateCheck` left on, and a `requestHeaders` provider that adds one fixed test header, `X-Demo-Client`, to the SDK's calls to the base URL. The network section prints the DNS baseline each scan used. Naming a baseline differs from leaving the field unset in one way: a named server that is the phone's own DNS server is not queried in that scan.
 
 The demo never turns the certificate check off. Its unit test (the `SDKDemoTests` target) asserts that, and CI rejects any demo source that passes `certificateCheck` anything but `true` (`scripts/check-certificate-check.mjs`):
 
