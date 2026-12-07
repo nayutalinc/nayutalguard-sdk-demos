@@ -1,4 +1,4 @@
-<!-- en-source: README.md sha256:27c06aed5bb88ec4c71a33d68bf429a30fff577366a41129e2dac3fea4265c7a -->
+<!-- en-source: README.md sha256:45ec0a5c42eaca3a0c0ba17d1e355aeafbca60913b2100f90928ec70c4ecfe49 -->
 # NayutalGuard SDK — デモホスト
 
 English: [README.md](README.md)
@@ -7,7 +7,7 @@ English: [README.md](README.md)
 
 NayutalGuard SDK を組み込んだ最小限のホストアプリケーションを、プラットフォームごとに 1 つずつ用意しています。いずれも画面は 1 つ（スキャンボタンと、順次届く結果の表示）で、組み込みの全体像を示します。成果物をリンクする、ビルド時に認証情報を注入する、スキャンを実行する、イベントストリームを受け取る、という流れです。
 
-どちらのデモも **SDK 1.13.0** に対してビルドし、結果は **スキーマ 1.8.0** で表示します。
+どちらのデモも **SDK 1.14.0** に対してビルドし、結果は **スキーマ 1.8.0** で表示します。
 
 iOS デモは**静的** SDK を独自のフレームワーク `DemoScanKit` にリンクし、アプリはそのフレームワークを呼び出します。INTEGRATION.md の「Linking the static XCFramework」が説明している構成です。Xcode 27.0 以降が必要です。
 
@@ -15,24 +15,24 @@ iOS デモは**静的** SDK を独自のフレームワーク `DemoScanKit` に�
 
 | デモ | プラットフォーム | 組み込む成果物 |
 |---|---|---|
-| [`android/demo`](android/demo/) | Android（Kotlin） | `libs/` に置いた `nayutal-sdk-1.13.0.aar` |
+| [`android/demo`](android/demo/) | Android（Kotlin） | `libs/` に置いた `nayutal-sdk-1.14.0.aar` |
 | [`ios/SDKDemo`](ios/SDKDemo/) | iOS（Swift、XcodeGen） | `Frameworks/` に置いた静的な `NayutalSDK.xcframework`（`DemoScanKit` にリンク） |
 
 ## 成果物
 
-SDK パッケージは Nayutal からお客様にお渡しします。成果物は `SHA256SUMS` ファイルとともに `https://docs.nayutalguard.com/downloads/sdk/1.13.0/` でも公開しています。使う前に、手元の成果物を公開されているハッシュ値と照合してください。1.13.0 の値は次のとおりです。
+SDK パッケージは Nayutal からお客様にお渡しします。成果物は `SHA256SUMS` ファイルとともに `https://docs.nayutalguard.com/downloads/sdk/1.14.0/` でも公開しています。使う前に、手元の成果物を公開されているハッシュ値と照合してください。1.14.0 の値は次のとおりです。
 
 | 成果物 | SHA-256 |
 |---|---|
-| `nayutal-sdk-1.13.0.aar` | `b4fba669ef5313a69cc10f82f40b641ccbeaaa0cac64aa1d8d97479a2173d6e6` |
-| `NayutalSDK-1.13.0.xcframework.zip` | `939dfee8651f208b80a4eb0fdfbe1e8b89d676a197c7acc648ef655f94f7df18` |
-| `NayutalSDK-1.13.0-static.xcframework.zip` | `aed6cb727f450df27aa9ae8e080d94bcf6d9ec25777420ca1b62e07b6f099358` |
+| `nayutal-sdk-1.14.0.aar` | `7e06964f313cdcc0192ffa61075785b25fe0ebc55f2278fca6275f477c30b1d9` |
+| `NayutalSDK-1.14.0.xcframework.zip` | `a57fc9d41e299db0506248cbe5ff8a445ec64110a4cde8b515312cf68d1330d0` |
+| `NayutalSDK-1.14.0-static.xcframework.zip` | `0edfe229ecbdfb9671b4f37ddb5cb930179101474a1ab97c2a31a9c8b8013961` |
 
 ```bash
-shasum -a 256 nayutal-sdk-1.13.0.aar NayutalSDK-1.13.0-static.xcframework.zip
+shasum -a 256 nayutal-sdk-1.14.0.aar NayutalSDK-1.14.0-static.xcframework.zip
 ```
 
-iOS デモは静的形式の zip を使います。`NayutalSDK-1.13.0.xcframework.zip` は動的形式で、SDK をアプリ自身に埋め込む場合（Embed & Sign）に使います。
+iOS デモは静的形式の zip を使います。`NayutalSDK-1.14.0.xcframework.zip` は動的形式で、SDK をアプリ自身に埋め込む場合（Embed & Sign）に使います。
 
 各リリースの同じ一覧表は次のページで公開しています。
 **https://docs.nayutalguard.com/ja/release-notes/**

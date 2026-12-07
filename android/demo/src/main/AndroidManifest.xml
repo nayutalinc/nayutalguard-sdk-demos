@@ -6,6 +6,11 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
+    <!-- Package visibility: on Android 11+ (targetSdk 30+) the SDK's installed-VPN-app check (D1)
+         sees no VPN app unless the host can see it. QUERY_ALL_PACKAGES makes every VPN app visible;
+         Google Play restricts it to qualifying apps behind a declaration form. See INTEGRATION.md, "Android". -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
     <application
         android:label="Nayutal SDK Demo"
         android:theme="@android:style/Theme.Material.Light">

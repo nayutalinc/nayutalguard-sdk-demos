@@ -1,4 +1,4 @@
-<!-- en-source: android/demo/README.md sha256:3e78cecf90ff46b7b9a8087ff01d994c91ad49c9ac55cfe6365f822034eef5e4 -->
+<!-- en-source: android/demo/README.md sha256:9a52591060ca09a9ce477874fe47c5cd4250be7858f05b922fa7d54d539d3fce -->
 # NayutalGuard SDK — Android デモ
 
 English: [README.md](README.md)
@@ -19,13 +19,13 @@ Gradle 本体は同梱しています。付属の `./gradlew` を使ってくだ
 
 ## 1. SDK の成果物を入手する
 
-`nayutal-sdk-1.13.0.aar` の入手先は次の 2 つのいずれかで、内容は同じバイト列です。
+`nayutal-sdk-1.14.0.aar` の入手先は次の 2 つのいずれかで、内容は同じバイト列です。
 
 - 組み込みの際に Nayutal からお渡しした SDK パッケージ（通常はこちらです）
-- **sdk-v1.13.0** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
+- **sdk-v1.14.0** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
 
 ```text
-https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.13.0
+https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.14.0
 ```
 
 いずれの場合も、組み込む前に手順 2 で公開されているハッシュ値の一覧表と照合してください。
@@ -35,13 +35,13 @@ https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.13.0
 リリースノートには成果物ごとに SHA-256 を掲載しています。ダウンロードしたファイルをそのページの値と照合してください。
 
 ```bash
-shasum -a 256 nayutal-sdk-1.13.0.aar
+shasum -a 256 nayutal-sdk-1.14.0.aar
 ```
 
-`nayutal-sdk-1.13.0.aar` の期待値:
+`nayutal-sdk-1.14.0.aar` の期待値:
 
 ```text
-b4fba669ef5313a69cc10f82f40b641ccbeaaa0cac64aa1d8d97479a2173d6e6
+7e06964f313cdcc0192ffa61075785b25fe0ebc55f2278fca6275f477c30b1d9
 ```
 
 一致しない場合は作業を止めて、私たちにご連絡ください。その成果物に対してビルドしないでください。
@@ -50,7 +50,7 @@ b4fba669ef5313a69cc10f82f40b641ccbeaaa0cac64aa1d8d97479a2173d6e6
 
 ```bash
 mkdir -p libs
-cp /path/to/nayutal-sdk-1.13.0.aar libs/
+cp /path/to/nayutal-sdk-1.14.0.aar libs/
 ```
 
 `libs/*.aar` は意図的に gitignore しています。成果物はダウンロードして検証するものであり、コミットするものではありません。
