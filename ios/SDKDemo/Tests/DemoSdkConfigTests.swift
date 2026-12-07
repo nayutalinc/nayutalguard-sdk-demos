@@ -8,7 +8,7 @@ import NayutalSDK
 /// is compared with the SDK's public `DNSConstants.PublicDNS.udpBaseline`.
 final class DemoSdkConfigTests: XCTestCase {
 
-    private let config = DemoSdkConfig.make(baseUrl: "https://api.example.jp/", apiKey: "test-key")
+    private let config = DemoSdkConfig.make(baseUrl: "https://api.nayutalguard.com/", apiKey: "test-key")
 
     func testTheDemoNeverTurnsTheCertificateCheckOff() {
         // The certificate check reports SKIPPED on every scan when it is off; an integrator copying this demo must not
@@ -26,12 +26,13 @@ final class DemoSdkConfigTests: XCTestCase {
         let baseline = try XCTUnwrap(config.dnsBaseline, "the demo shows the dnsBaseline field")
         XCTAssertEqual(baseline.udpServers, DNSConstants.PublicDNS.udpBaseline)
         XCTAssertEqual(baseline.dohEndpoint, "https://1.1.1.1/dns-query")
-        // make(config:) refuses a baseline that breaks the rule (and a blank key) before it builds anything.
+        // make(config:) refuses a baseline that breaks the rule, a blank key, and (from 1.15.0) any host but
+        // Nayutal's own API hosts, before it builds anything.
         XCTAssertNoThrow(try NayutalScanner.make(config: config))
     }
 
     func testTheEndpointAndKeyAreTheOnesTheAppPassesIn() {
-        XCTAssertEqual(config.baseUrl, "https://api.example.jp/")
+        XCTAssertEqual(config.baseUrl, "https://api.nayutalguard.com/")
         XCTAssertEqual(config.apiKey, "test-key")
     }
 }

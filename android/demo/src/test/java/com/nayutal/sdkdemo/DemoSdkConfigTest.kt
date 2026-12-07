@@ -15,7 +15,7 @@ import org.junit.Test
  */
 class DemoSdkConfigTest {
 
-    private val config = demoSdkConfig(baseUrl = "https://api.example.jp/", apiKey = "test-key")
+    private val config = demoSdkConfig(baseUrl = "https://api.nayutalguard.com/", apiKey = "test-key")
 
     @Test fun `the demo never turns the certificate check off`() {
         // The certificate check reports SKIPPED on every scan when it is off; an integrator copying this demo must not
@@ -41,7 +41,7 @@ class DemoSdkConfigTest {
     }
 
     @Test fun `the endpoint and key are the ones the app passes in`() {
-        assertEquals("https://api.example.jp/", config.baseUrl)
+        assertEquals("https://api.nayutalguard.com/", config.baseUrl)
         assertEquals("test-key", config.apiKey)
     }
 }

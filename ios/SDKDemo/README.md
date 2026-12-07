@@ -24,15 +24,15 @@ there is no stale `.pbxproj` to merge.
 
 ## 1. Get the SDK artifact
 
-The demo uses the static form, `NayutalSDK-1.14.0-static.xcframework.zip`. It comes from one of three places, and the bytes are the same:
+The demo uses the static form, `NayutalSDK-1.15.0-static.xcframework.zip`. It comes from one of three places, and the bytes are the same:
 
 - the SDK package Nayutal handed you with your integration,
-- `https://docs.nayutalguard.com/downloads/sdk/1.14.0/`, with its `SHA256SUMS`, or
-- the assets of the **sdk-v1.14.0** GitHub release, if your integration includes
+- `https://docs.nayutalguard.com/downloads/sdk/1.15.0/`, with its `SHA256SUMS`, or
+- the assets of the **sdk-v1.15.0** GitHub release, if your integration includes
   access to the `nayutalguard` repository (the page is not public):
 
 ```text
-https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.14.0
+https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.15.0
 ```
 
 Either way, verify the file against the published hash table in step 2 before
@@ -45,14 +45,14 @@ downloaded against the value on that page, and against `SHA256SUMS` if you
 downloaded it from the documentation site:
 
 ```bash
-shasum -a 256 NayutalSDK-1.14.0-static.xcframework.zip
-grep ' NayutalSDK-1.14.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c -
+shasum -a 256 NayutalSDK-1.15.0-static.xcframework.zip
+grep ' NayutalSDK-1.15.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c -
 ```
 
-Expected for `NayutalSDK-1.14.0-static.xcframework.zip`:
+Expected for `NayutalSDK-1.15.0-static.xcframework.zip`:
 
 ```text
-0edfe229ecbdfb9671b4f37ddb5cb930179101474a1ab97c2a31a9c8b8013961
+65b057956e32d986ecb82185bfa1161bcf8814ee664b5d917851d02947b09f24
 ```
 
 If it does not match, stop and tell us. Do not build against it.
@@ -61,7 +61,7 @@ If it does not match, stop and tell us. Do not build against it.
 
 ```bash
 mkdir -p Frameworks
-unzip NayutalSDK-1.14.0-static.xcframework.zip -d Frameworks/
+unzip NayutalSDK-1.15.0-static.xcframework.zip -d Frameworks/
 ```
 
 You should end up with `Frameworks/NayutalSDK.xcframework`. That path is
@@ -78,7 +78,7 @@ These are INTEGRATION.md's steps; `project.yml` and `Sources/` carry them out.
 - Use `internal import NayutalSDK`, in either language mode, in every file of your framework that imports it, and use none of its types in your public declarations. A plain `import NayutalSDK` in another file of the same framework fails the build ("ambiguous implicit access level"). Here: both files in `Sources/`; the app sees `DemoScan` and strings only.
 - Linked statically, the SDK's code becomes part of your framework's binary, so your framework's own `PrivacyInfo.xcprivacy` must carry the SDK's entries. They go inside the file's top-level dictionary. The file belongs to your framework target (create it with Xcode's App Privacy file template), which places it at the root of your framework's bundle. Here: `Sources/PrivacyInfo.xcprivacy`, copied from INTEGRATION.md.
 
-An app that embeds the SDK itself uses the dynamic form, `NayutalSDK-1.14.0.xcframework.zip`, with Embed & Sign in the app target; INTEGRATION.md's iOS section covers it.
+An app that embeds the SDK itself uses the dynamic form, `NayutalSDK-1.15.0.xcframework.zip`, with Embed & Sign in the app target; INTEGRATION.md's iOS section covers it.
 
 ## 4. Supply your API key
 
@@ -95,6 +95,9 @@ Then edit it:
 NAYUTAL_BASE_URL = https:/$()/<base-url-you-received>/
 NAYUTAL_API_KEY = your-key-here
 ```
+
+Use `https://api.nayutalguard.com/`, the production host, or the test host
+Nayutal gives you. SDK 1.15.0 accepts no other host.
 
 The `$()` in the URL is not a typo — it stops Xcode from reading `//` as the
 start of a comment. The values flow into `Info.plist` at build time and are read
