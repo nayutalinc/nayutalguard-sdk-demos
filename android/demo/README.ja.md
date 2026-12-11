@@ -1,4 +1,4 @@
-<!-- en-source: android/demo/README.md sha256:cb0ec7d77ffc3a888208f028d6f0c32abb1d0b3617accfeee44681520866d168 -->
+<!-- en-source: android/demo/README.md sha256:1159ed05d05594cfa41dedcaec32f25d3c414c92ede481df8a21cbd6346394fb -->
 # NayutalGuard SDK — Android デモ
 
 English: [README.md](README.md)
@@ -19,13 +19,13 @@ Gradle 本体は同梱しています。付属の `./gradlew` を使ってくだ
 
 ## 1. SDK の成果物を入手する
 
-`nayutal-sdk-1.15.0.aar` の入手先は次の 2 つのいずれかで、内容は同じバイト列です。
+`nayutal-sdk-1.16.0.aar` の入手先は次の 2 つのいずれかで、内容は同じバイト列です。
 
 - 組み込みの際に Nayutal からお渡しした SDK パッケージ（通常はこちらです）
-- **sdk-v1.15.0** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
+- **sdk-v1.16.0** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
 
 ```text
-https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.15.0
+https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.16.0
 ```
 
 いずれの場合も、組み込む前に手順 2 で公開されているハッシュ値の一覧表と照合してください。
@@ -35,13 +35,13 @@ https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.15.0
 リリースノートには成果物ごとに SHA-256 を掲載しています。ダウンロードしたファイルをそのページの値と照合してください。
 
 ```bash
-shasum -a 256 nayutal-sdk-1.15.0.aar
+shasum -a 256 nayutal-sdk-1.16.0.aar
 ```
 
-`nayutal-sdk-1.15.0.aar` の期待値:
+`nayutal-sdk-1.16.0.aar` の期待値:
 
 ```text
-84020bd99fd110094e854c482f8988941ea75e92bc9ac82bcaa07a953cbeb671
+954c26dfc5c894038507ee3e7306b3c118ba3fb5cc51a832e558198200c64c0d
 ```
 
 一致しない場合は作業を止めて、私たちにご連絡ください。その成果物に対してビルドしないでください。
@@ -50,7 +50,7 @@ shasum -a 256 nayutal-sdk-1.15.0.aar
 
 ```bash
 mkdir -p libs
-cp /path/to/nayutal-sdk-1.15.0.aar libs/
+cp /path/to/nayutal-sdk-1.16.0.aar libs/
 ```
 
 `libs/*.aar` は意図的に gitignore しています。成果物はダウンロードして検証するものであり、コミットするものではありません。
@@ -69,7 +69,7 @@ cp /path/to/nayutal-sdk-1.15.0.aar libs/
 NAYUTAL_API_KEY=your-key-here
 ```
 
-接続先は既定で本番環境の `https://api.nayutalguard.com/` です。Nayutal からお渡しするテスト用のホストを使う場合は、同じ方法で上書きしてください。SDK 1.15.0 はこれ以外のホストを受け付けません。
+接続先は既定で本番環境の `https://api.nayutalguard.com/` です。Nayutal からお渡しするテスト用のホストを使う場合は、同じ方法で上書きしてください。SDK 1.16.0 はこれ以外のホストを受け付けません。
 
 ```bash
 -PNAYUTAL_BASE_URL=https://<base-url-you-received>/

@@ -20,14 +20,14 @@ Gradle itself is vendored — use the included `./gradlew`, no separate install.
 
 ## 1. Get the SDK artifact
 
-`nayutal-sdk-1.15.0.aar` comes from one of two places, and the bytes are the same:
+`nayutal-sdk-1.16.0.aar` comes from one of two places, and the bytes are the same:
 
 - the SDK package Nayutal handed you with your integration (the usual path), or
-- the assets of the **sdk-v1.15.0** GitHub release, if your integration includes
+- the assets of the **sdk-v1.16.0** GitHub release, if your integration includes
   access to the `nayutalguard` repository (the page is not public):
 
 ```text
-https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.15.0
+https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.16.0
 ```
 
 Either way, verify the file against the published hash table in step 2 before
@@ -39,13 +39,13 @@ The release notes publish a SHA-256 for every artifact. Check the file you
 downloaded against the value on that page:
 
 ```bash
-shasum -a 256 nayutal-sdk-1.15.0.aar
+shasum -a 256 nayutal-sdk-1.16.0.aar
 ```
 
-Expected for `nayutal-sdk-1.15.0.aar`:
+Expected for `nayutal-sdk-1.16.0.aar`:
 
 ```text
-84020bd99fd110094e854c482f8988941ea75e92bc9ac82bcaa07a953cbeb671
+954c26dfc5c894038507ee3e7306b3c118ba3fb5cc51a832e558198200c64c0d
 ```
 
 If it does not match, stop and tell us. Do not build against it.
@@ -54,7 +54,7 @@ If it does not match, stop and tell us. Do not build against it.
 
 ```bash
 mkdir -p libs
-cp /path/to/nayutal-sdk-1.15.0.aar libs/
+cp /path/to/nayutal-sdk-1.16.0.aar libs/
 ```
 
 `libs/*.aar` is gitignored on purpose: the artifact is downloaded and verified,
@@ -76,7 +76,7 @@ NAYUTAL_API_KEY=your-key-here
 ```
 
 The endpoint defaults to production, `https://api.nayutalguard.com/`. To use the
-test host Nayutal gives you, override it the same way. SDK 1.15.0 accepts no
+test host Nayutal gives you, override it the same way. SDK 1.16.0 accepts no
 other host:
 
 ```bash
