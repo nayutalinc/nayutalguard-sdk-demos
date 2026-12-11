@@ -1,4 +1,4 @@
-<!-- en-source: ios/SDKDemo/README.md sha256:c968db79b9c2f3be743bc9b72489421abf6524debc43dd6b7c2d4fb8dc4c5bba -->
+<!-- en-source: ios/SDKDemo/README.md sha256:c7042b58fa4845a4570d32409acce050e433cd6fc108e7666c64b5e4306be9cb -->
 # NayutalGuard SDK — iOS デモ
 
 English: [README.md](README.md)
@@ -20,14 +20,14 @@ Xcode プロジェクトはコミットせず、`project.yml` から生成しま
 
 ## 1. SDK の成果物を入手する
 
-デモは静的形式 `NayutalSDK-1.15.0-static.xcframework.zip` を使います。入手先は次の 3 つのいずれかで、内容は同じバイト列です。
+デモは静的形式 `NayutalSDK-1.16.0-static.xcframework.zip` を使います。入手先は次の 3 つのいずれかで、内容は同じバイト列です。
 
 - 組み込みの際に Nayutal からお渡しした SDK パッケージ
-- `https://docs.nayutalguard.com/downloads/sdk/1.15.0/`（`SHA256SUMS` も同じ場所にあります）
-- **sdk-v1.15.0** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
+- `https://docs.nayutalguard.com/downloads/sdk/1.16.0/`（`SHA256SUMS` も同じ場所にあります）
+- **sdk-v1.16.0** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
 
 ```text
-https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.15.0
+https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.16.0
 ```
 
 いずれの場合も、組み込む前に手順 2 で公開されているハッシュ値の一覧表と照合してください。
@@ -37,14 +37,14 @@ https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.15.0
 リリースノートには成果物ごとに SHA-256 を掲載しています。ダウンロードしたファイルをそのページの値と照合してください。ドキュメントサイトからダウンロードした場合は `SHA256SUMS` とも照合してください。
 
 ```bash
-shasum -a 256 NayutalSDK-1.15.0-static.xcframework.zip
-grep ' NayutalSDK-1.15.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c -
+shasum -a 256 NayutalSDK-1.16.0-static.xcframework.zip
+grep ' NayutalSDK-1.16.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c -
 ```
 
-`NayutalSDK-1.15.0-static.xcframework.zip` の期待値:
+`NayutalSDK-1.16.0-static.xcframework.zip` の期待値:
 
 ```text
-65b057956e32d986ecb82185bfa1161bcf8814ee664b5d917851d02947b09f24
+c159ec4da6ac85f100a51a31e07c3027e5cbc94f8ad6285072fa7c022fc32832
 ```
 
 一致しない場合は作業を止めて、私たちにご連絡ください。その成果物に対してビルドしないでください。
@@ -53,7 +53,7 @@ grep ' NayutalSDK-1.15.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c 
 
 ```bash
 mkdir -p Frameworks
-unzip NayutalSDK-1.15.0-static.xcframework.zip -d Frameworks/
+unzip NayutalSDK-1.16.0-static.xcframework.zip -d Frameworks/
 ```
 
 `Frameworks/NayutalSDK.xcframework` ができていれば完了です。このパスは意図的に gitignore しています。成果物はダウンロードして検証するものであり、コミットするものではありません。
@@ -69,7 +69,7 @@ INTEGRATION.md の手順です。`project.yml` と `Sources/` がこれを実行
 - フレームワークの中で SDK を import するすべてのファイルで、どちらの言語モードでも `internal import NayutalSDK` を使い、公開する宣言には SDK の型を使わないでください。同じフレームワークの別のファイルに通常の `import NayutalSDK` があると、ビルドが失敗します（"ambiguous implicit access level"）。このデモでは `Sources/` の 2 つのファイルがそうしており、アプリから見えるのは `DemoScan` と文字列だけです。
 - 静的にリンクすると SDK のコードはお客様のフレームワークのバイナリの一部になるため、フレームワーク自身の `PrivacyInfo.xcprivacy` に SDK の項目を含める必要があります。項目はファイルの最上位の辞書の中に入れます。ファイルはフレームワークのターゲットに属し（Xcode の App Privacy ファイルテンプレートで作成します）、フレームワークのバンドルの直下に置かれます。このデモでは `Sources/PrivacyInfo.xcprivacy` で、INTEGRATION.md から写しています。
 
-SDK をアプリ自身に埋め込む場合は動的形式 `NayutalSDK-1.15.0.xcframework.zip` を使い、アプリのターゲットで Embed & Sign にします。INTEGRATION.md の iOS のセクションで説明しています。
+SDK をアプリ自身に埋め込む場合は動的形式 `NayutalSDK-1.16.0.xcframework.zip` を使い、アプリのターゲットで Embed & Sign にします。INTEGRATION.md の iOS のセクションで説明しています。
 
 ## 4. API キーを渡す
 
@@ -86,7 +86,7 @@ NAYUTAL_BASE_URL = https:/$()/<base-url-you-received>/
 NAYUTAL_API_KEY = your-key-here
 ```
 
-本番環境のホスト `https://api.nayutalguard.com/` か、Nayutal からお渡しするテスト用のホストを使ってください。SDK 1.15.0 はこれ以外のホストを受け付けません。
+本番環境のホスト `https://api.nayutalguard.com/` か、Nayutal からお渡しするテスト用のホストを使ってください。SDK 1.16.0 はこれ以外のホストを受け付けません。
 
 URL の中の `$()` は誤植ではありません。Xcode が `//` をコメントの始まりとして読んでしまうのを防いでいます。値はビルド時に `Info.plist` に流し込まれ、起動時に読み取られるため、キーがソースコードに現れることはありません。
 

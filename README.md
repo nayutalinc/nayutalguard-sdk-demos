@@ -7,7 +7,7 @@ a single screen — a scan button and streaming results — showing the complete
 integration story: link the artifact, inject credentials at build time, run a
 scan, consume the event stream.
 
-Both demos build against **SDK 1.15.0** and print results in **schema 1.8.0**.
+Both demos build against **SDK 1.16.0** and print results in **schema 1.8.0**.
 
 The iOS demo links the **static** SDK into a framework of its own, `DemoScanKit`, and the app calls that framework: the case that INTEGRATION.md's "Linking the static XCFramework" describes. It needs Xcode 27.0 or later.
 
@@ -15,27 +15,27 @@ They also show how a host uses the current API: init failure, feed state, could-
 
 | Demo | Platform | Consumes |
 |---|---|---|
-| [`android/demo`](android/demo/) | Android (Kotlin) | `nayutal-sdk-1.15.0.aar` in `libs/` |
+| [`android/demo`](android/demo/) | Android (Kotlin) | `nayutal-sdk-1.16.0.aar` in `libs/` |
 | [`ios/SDKDemo`](ios/SDKDemo/) | iOS (Swift, XcodeGen) | the static `NayutalSDK.xcframework` in `Frameworks/`, linked into `DemoScanKit` |
 
 ## The artifacts
 
 The SDK package is delivered to integrators by Nayutal, and the artifacts are also
-published, with a `SHA256SUMS` file, at `https://docs.nayutalguard.com/downloads/sdk/1.15.0/`.
+published, with a `SHA256SUMS` file, at `https://docs.nayutalguard.com/downloads/sdk/1.16.0/`.
 Verify the artifact you have against the published hashes before you use it; the
-values for 1.15.0 are:
+values for 1.16.0 are:
 
 | Artifact | SHA-256 |
 |---|---|
-| `nayutal-sdk-1.15.0.aar` | `84020bd99fd110094e854c482f8988941ea75e92bc9ac82bcaa07a953cbeb671` |
-| `NayutalSDK-1.15.0.xcframework.zip` | `8b4b564e52185b1d8f65039a866447288f49c782e440ed7f8b7ad0fd4120154b` |
-| `NayutalSDK-1.15.0-static.xcframework.zip` | `65b057956e32d986ecb82185bfa1161bcf8814ee664b5d917851d02947b09f24` |
+| `nayutal-sdk-1.16.0.aar` | `954c26dfc5c894038507ee3e7306b3c118ba3fb5cc51a832e558198200c64c0d` |
+| `NayutalSDK-1.16.0.xcframework.zip` | `fc2ae767764dbb1f28d97e05029f23440b57b19d82806075b34a1b6a046ba3cb` |
+| `NayutalSDK-1.16.0-static.xcframework.zip` | `c159ec4da6ac85f100a51a31e07c3027e5cbc94f8ad6285072fa7c022fc32832` |
 
 ```bash
-shasum -a 256 nayutal-sdk-1.15.0.aar NayutalSDK-1.15.0-static.xcframework.zip
+shasum -a 256 nayutal-sdk-1.16.0.aar NayutalSDK-1.16.0-static.xcframework.zip
 ```
 
-The iOS demo uses the static zip. `NayutalSDK-1.15.0.xcframework.zip` is the dynamic
+The iOS demo uses the static zip. `NayutalSDK-1.16.0.xcframework.zip` is the dynamic
 form, for an app that embeds the SDK itself (Embed & Sign).
 
 The same table for every release is published at
