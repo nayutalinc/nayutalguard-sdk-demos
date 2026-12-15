@@ -1,4 +1,4 @@
-<!-- en-source: README.md sha256:96169d06aa8f5e613dd0cd8ce973290c6a32b0dc8032ce3104556cf705e83fda -->
+<!-- en-source: README.md sha256:15e3b07fd6e9ac0190238886dca26288f1d0e22194d244e597661939d3f97200 -->
 # NayutalGuard SDK — デモホスト
 
 English: [README.md](README.md)
@@ -24,9 +24,9 @@ SDK パッケージは Nayutal からお客様にお渡しします。成果物�
 
 | 成果物 | SHA-256 |
 |---|---|
-| `nayutal-sdk-1.17.0.aar` | `FILL-AT-RELEASE-AAR` |
-| `NayutalSDK-1.17.0.xcframework.zip` | `FILL-AT-RELEASE-XCFRAMEWORK` |
-| `NayutalSDK-1.17.0-static.xcframework.zip` | `FILL-AT-RELEASE-STATIC` |
+| `nayutal-sdk-1.17.0.aar` | `9f2195d5bba63cc04c23603cac10b0595aea6b2514b7d52d94b85f30533604b4` |
+| `NayutalSDK-1.17.0.xcframework.zip` | `bdcfd310aa605c4884286ef53244359de5e724ca4925697b6afc0dc379faa67d` |
+| `NayutalSDK-1.17.0-static.xcframework.zip` | `e07dda446a62c56a1308a881bf2954d19fe711ad9ca34ad9dc467aaaf8e1b86e` |
 
 ```bash
 shasum -a 256 nayutal-sdk-1.17.0.aar NayutalSDK-1.17.0-static.xcframework.zip

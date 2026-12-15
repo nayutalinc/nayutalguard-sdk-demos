@@ -52,7 +52,7 @@ grep ' NayutalSDK-1.17.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c 
 Expected for `NayutalSDK-1.17.0-static.xcframework.zip`:
 
 ```text
-FILL-AT-RELEASE-STATIC
+e07dda446a62c56a1308a881bf2954d19fe711ad9ca34ad9dc467aaaf8e1b86e
 ```
 
 If it does not match, stop and tell us. Do not build against it.

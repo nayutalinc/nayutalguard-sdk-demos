@@ -45,7 +45,7 @@ shasum -a 256 nayutal-sdk-1.17.0.aar
 Expected for `nayutal-sdk-1.17.0.aar`:
 
 ```text
-FILL-AT-RELEASE-AAR
+9f2195d5bba63cc04c23603cac10b0595aea6b2514b7d52d94b85f30533604b4
 ```
 
 If it does not match, stop and tell us. Do not build against it.

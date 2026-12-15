@@ -27,9 +27,9 @@ values for 1.17.0 are:
 
 | Artifact | SHA-256 |
 |---|---|
-| `nayutal-sdk-1.17.0.aar` | `FILL-AT-RELEASE-AAR` |
-| `NayutalSDK-1.17.0.xcframework.zip` | `FILL-AT-RELEASE-XCFRAMEWORK` |
-| `NayutalSDK-1.17.0-static.xcframework.zip` | `FILL-AT-RELEASE-STATIC` |
+| `nayutal-sdk-1.17.0.aar` | `9f2195d5bba63cc04c23603cac10b0595aea6b2514b7d52d94b85f30533604b4` |
+| `NayutalSDK-1.17.0.xcframework.zip` | `bdcfd310aa605c4884286ef53244359de5e724ca4925697b6afc0dc379faa67d` |
+| `NayutalSDK-1.17.0-static.xcframework.zip` | `e07dda446a62c56a1308a881bf2954d19fe711ad9ca34ad9dc467aaaf8e1b86e` |
 
 ```bash
 shasum -a 256 nayutal-sdk-1.17.0.aar NayutalSDK-1.17.0-static.xcframework.zip

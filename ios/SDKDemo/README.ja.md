@@ -1,4 +1,4 @@
-<!-- en-source: ios/SDKDemo/README.md sha256:98bd16d2ae08aa3e4cfd4da47034e1a2ae16708e2ff8f71659d576d5b1482b89 -->
+<!-- en-source: ios/SDKDemo/README.md sha256:293cd0df6cfdf25c2036e3431fab13b85e655a2b651678568e72698a7e395453 -->
 # NayutalGuard SDK — iOS デモ
 
 English: [README.md](README.md)
@@ -44,7 +44,7 @@ grep ' NayutalSDK-1.17.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c 
 `NayutalSDK-1.17.0-static.xcframework.zip` の期待値:
 
 ```text
-FILL-AT-RELEASE-STATIC
+e07dda446a62c56a1308a881bf2954d19fe711ad9ca34ad9dc467aaaf8e1b86e
 ```
 
 一致しない場合は作業を止めて、私たちにご連絡ください。その成果物に対してビルドしないでください。

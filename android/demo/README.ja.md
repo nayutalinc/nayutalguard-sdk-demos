@@ -1,4 +1,4 @@
-<!-- en-source: android/demo/README.md sha256:c12b2d1f9ecdcd683ec68e46ef7c2f82dd1f04e06c5b563788dc761ca9819d58 -->
+<!-- en-source: android/demo/README.md sha256:85587fe31eac288a7baf9a009dfca39319917516527cb8ecf56b996cff4c85f4 -->
 # NayutalGuard SDK — Android デモ
 
 English: [README.md](README.md)
@@ -41,7 +41,7 @@ shasum -a 256 nayutal-sdk-1.17.0.aar
 `nayutal-sdk-1.17.0.aar` の期待値:
 
 ```text
-FILL-AT-RELEASE-AAR
+9f2195d5bba63cc04c23603cac10b0595aea6b2514b7d52d94b85f30533604b4
 ```
 
 一致しない場合は作業を止めて、私たちにご連絡ください。その成果物に対してビルドしないでください。
