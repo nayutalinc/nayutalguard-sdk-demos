@@ -16,7 +16,6 @@ import android.widget.TextView
 import com.nayutal.sdk.DeviceInfo
 import com.nayutal.sdk.NayutalConfigurationException
 import com.nayutal.sdk.NayutalScanner
-import com.nayutal.sdk.api.FindingStatus
 import com.nayutal.sdk.api.ScanEvent
 import com.nayutal.sdk.api.SdkScanResult
 import com.nayutal.sdk.dns.ScanEnvironment
@@ -173,32 +172,7 @@ class MainActivity : Activity() {
         r.networkContext.dnsBaseline?.let { appendLine("dns baseline: ${it.udpServers.joinToString()} + ${it.dohEndpoint}") }
         for (f in r.findings) {
             appendLine()
-            appendLine("-- ${f.mechanism} --")
-            when (f.status) {
-                FindingStatus.MEASURED -> {
-                    append("raw=${f.rawSeverity}")
-                    f.rawScore?.let { append(" (score $it)") }
-                    appendLine("  adjusted=${f.adjustedSeverity}")
-                    for (t in f.threats) {
-                        appendLine("  * ${t.category} ${t.severity}${t.subject?.let { " [$it]" } ?: ""}")
-                        t.codes.take(3).forEach { appendLine("      $it") }
-                    }
-                    if (f.threats.isEmpty()) appendLine("  no threats")
-                    // D3 only: a service this device does not trust but whose pinned certificate completed
-                    // the handshake. Measured valid, not a threat; shown as information.
-                    f.trustChainUnverifiedByDevice?.forEach {
-                        appendLine("  note: ${it.domain} chain not trusted by this device (anchor ${it.anchorSubject}); pinned certificate matched")
-                    }
-                }
-                // Not measured is never "safe": show the status and the machine-readable reason. A D2 check
-                // held behind a captive-portal sign-in page reports reason captive_portal; it is neither a
-                // threat nor a pass, and it runs once the sign-in completes.
-                else -> appendLine("${f.status}: ${f.statusReason}" +
-                    if (f.statusReason == "captive_portal") " (held behind a sign-in page; not a threat, not a pass)" else "")
-            }
-            // Non-threat observations (for example weak_key:<host>): a host copies them into its own report;
-            // they never change a severity.
-            f.observations.forEach { appendLine("  observation: $it") }
+            append(findingText(f))
         }
     }
 
