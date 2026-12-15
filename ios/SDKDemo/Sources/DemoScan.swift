@@ -40,17 +40,23 @@ public final class DemoScan {
             let message = setupError ?? "SDK init failed"
             return AsyncStream { $0.yield(message); $0.finish() }
         }
-        let environment = Self.gatherEnvironment()
         let deviceInfo = Self.gatherDeviceInfo()
         return AsyncStream { continuation in
             let task = Task { @MainActor in
                 var progress = ""
-                for await event in scanner.runScanStreaming(environment: environment, deviceInfo: deviceInfo) {
+                var networkSeen = false
+                // refreshEnvironment (SDK 1.17.0, optional): after a network change during the scan, the SDK asks once
+                // for the values as they are now and measures again what the change withdrew. It reads everything again;
+                // it never returns the values the scan started with.
+                for await event in scanner.runScanStreaming(environment: await Self.gatherEnvironment(),
+                                                            deviceInfo: deviceInfo,
+                                                            refreshEnvironment: { await Self.gatherEnvironment() }) {
                     switch event {
                     case .scanStarted(let scanId, _):
                         progress += "scan \(scanId.prefix(8)) started…\n"
                     case .contextClassified(let ctx):
-                        progress += "network: \(ctx.type.rawValue) (multiplier \(ctx.riskMultiplier))\n"
+                        progress += Self.networkLine("\(ctx.type.rawValue) (multiplier \(ctx.riskMultiplier))", seenBefore: networkSeen) + "\n"
+                        networkSeen = true
                     case .findingReady(let f):
                         progress += "\(f.mechanism.rawValue) done: raw=\(f.rawSeverity) adjusted=\(f.adjustedSeverity) [\(f.status.rawValue)]\n"
                     case .scanCompleted(let result):
@@ -71,13 +77,13 @@ public final class DemoScan {
 
     // ---- Host duty: device facts the SDK is not allowed to read itself ------
 
-    static func gatherEnvironment() -> ScanEnvironment {
+    static func gatherEnvironment() async -> ScanEnvironment {
         UIDevice.current.isBatteryMonitoringEnabled = true
         let level = UIDevice.current.batteryLevel // -1 when unknown (simulator)
+        // Within 1 second: the SDK gives refreshEnvironment 2 seconds to answer.
+        let path = await currentPath(within: 1)
         let networkType: String = {
-            let monitor = NWPathMonitor()
-            defer { monitor.cancel() }
-            let path = monitor.currentPath
+            guard let path else { return "Unknown" }
             if path.usesInterfaceType(.wifi) { return "WIFI" }
             if path.usesInterfaceType(.wiredEthernet) { return "ETHERNET" }
             if path.usesInterfaceType(.cellular) { return "CELLULAR" }
@@ -129,35 +135,64 @@ public final class DemoScan {
         if let b = r.networkContext.dnsBaseline {
             s += "dns baseline: \(b.udpServers.joined(separator: ", ")) + \(b.dohEndpoint)\n"
         }
-        for f in r.findings {
-            s += "\n-- \(f.mechanism.rawValue) --\n"
-            if f.status == .measured {
-                s += "raw=\(f.rawSeverity)"
-                if let score = f.rawScore { s += " (score \(score))" }
-                s += "  adjusted=\(f.adjustedSeverity)\n"
-                for t in f.threats {
-                    s += "  * \(t.category.rawValue) \(t.severity)\(t.subject.map { " [\($0)]" } ?? "")\n"
-                    for code in t.codes.prefix(3) { s += "      \(code)\n" }
-                }
-                if f.threats.isEmpty { s += "  no threats\n" }
-                // D3 only: a service this device does not trust but whose pinned certificate completed
-                // the handshake. Measured valid, not a threat; shown as information.
-                for u in f.trustChainUnverifiedByDevice ?? [] {
-                    s += "  note: \(u.domain) chain not trusted by this device (anchor \(u.anchorSubject)); pinned certificate matched\n"
-                }
-            } else {
-                // Not measured is never "safe": show the status and the machine-readable reason. A D2 check
-                // held behind a captive-portal sign-in page reports reason captive_portal; it is neither a
-                // threat nor a pass, and it runs once the sign-in completes.
-                s += "\(f.status.rawValue): \(f.statusReason ?? "-")"
-                if f.statusReason == "captive_portal" { s += " (held behind a sign-in page; not a threat, not a pass)" }
-                s += "\n"
-            }
-            // Non-threat observations (for example weak_key:<host>): a host copies them into its own report;
-            // they never change a severity.
-            for o in f.observations { s += "  observation: \(o)\n" }
-        }
+        for f in r.findings { s += findingText(f) }
         return s
+    }
+
+    /// One check's section on the screen. The SDK gives codes and facts; the words are the host's.
+    static func findingText(_ f: Finding) -> String {
+        var s = "\n-- \(f.mechanism.rawValue) --\n"
+        if f.status == .measured {
+            s += "raw=\(f.rawSeverity)"
+            if let score = f.rawScore { s += " (score \(score))" }
+            s += "  adjusted=\(f.adjustedSeverity)\n"
+            for t in f.threats {
+                s += "  * \(t.category.rawValue) \(t.severity)\(t.subject.map { " [\($0)]" } ?? "")\n"
+                for code in t.codes.prefix(3) { s += "      \(code)\n" }
+                if f.mechanism == .d3 { s += "      \(namesSiteText(t.certificateNamesSite))\n" }
+            }
+            if f.threats.isEmpty { s += "  no threats\n" }
+            // D3 only: a service this device does not trust but whose pinned certificate completed
+            // the handshake. Measured valid, not a threat; shown as information.
+            for u in f.trustChainUnverifiedByDevice ?? [] {
+                s += "  note: \(u.domain) chain not trusted by this device (anchor \(u.anchorSubject)); pinned certificate matched\n"
+            }
+        } else {
+            // Not measured is never "safe": show the status and the machine-readable reason.
+            s += "\(f.status.rawValue): \(f.statusReason ?? "-")\(reasonText(f.statusReason))\n"
+        }
+        // Non-threat observations: a host copies them into its own report; they never change a severity. On D3,
+        // weak_key:<host>; on a D2 check that reads no_outside_answer, the codes of what it saw, which are not a warning.
+        for o in f.observations { s += "  observation: \(o)\n" }
+        return s
+    }
+
+    /// The demo's words for the two reasons that say why the DNS check (D2) gave no verdict on this network.
+    private static func reasonText(_ reason: String?) -> String {
+        switch reason {
+        // A sign-in page was found: the check waits and runs once the sign-in completes.
+        case "captive_portal": return " (held behind a sign-in page; not a threat, not a pass)"
+        // SDK 1.17.0: nothing in this scan proved that the network leads outside, so the answers it gave prove nothing.
+        case "no_outside_answer": return " (could not check: nothing outside this network answered; not a threat, not a pass)"
+        default: return ""
+        }
+    }
+
+    /// SDK 1.17.0, certificate threats only: whether the refused certificate names the site it was shown for. A fact,
+    /// not a verdict: the threat and its severity are the same whichever it is. A host that hides anything by it hides
+    /// only on `false`; `nil` means the names could not be read, never "it does not name the site".
+    private static func namesSiteText(_ namesSite: Bool?) -> String {
+        switch namesSite {
+        case true?: return "certificateNamesSite=true (it names this site)"
+        case false?: return "certificateNamesSite=false (it names other hosts only, as a sign-in page's own certificate does)"
+        case nil: return "certificateNamesSite=nil (its names could not be read; treat it as one that names the site)"
+        }
+    }
+
+    /// A scan has one network line, and a second one when the SDK measured again after a network change
+    /// (`refreshEnvironment`). The later one is the result's network.
+    static func networkLine(_ context: String, seenBefore: Bool) -> String {
+        seenBefore ? "network changed during the scan; measured again on: \(context)" : "network: \(context)"
     }
 
     static func describe(_ reading: SDKVpnReading) -> String {
@@ -179,19 +214,23 @@ struct DemoVpnProbe: SDKActiveVpnProbe {
     func isVpnActive() async -> Bool { await vpnReading() == .vpn }
 
     func vpnReading() async -> SDKVpnReading {
-        await withCheckedContinuation { continuation in
-            let monitor = NWPathMonitor()
-            let queue = DispatchQueue(label: "demo.vpn.read")
-            let once = OnceResume(continuation, monitor)
-            monitor.pathUpdateHandler = { path in
-                // Heuristic for a demo: a tunnel usually shows as an "other" interface; no path yet means no reading.
-                // Only a satisfied path is a measurement; offline or pending says nothing about a tunnel.
-                guard path.status == .satisfied else { return once.finish(.unknown) }
-                once.finish(path.usesInterfaceType(.other) ? .vpn : .noVpn)
-            }
-            monitor.start(queue: queue)
-            queue.asyncAfter(deadline: .now() + 2) { once.finish(.unknown) }
-        }
+        // Heuristic for a demo: a tunnel usually shows as an "other" interface; no path yet means no reading.
+        // Only a satisfied path is a measurement; offline or pending says nothing about a tunnel.
+        guard let path = await currentPath(within: 2), path.status == .satisfied else { return .unknown }
+        return path.usesInterfaceType(.other) ? .vpn : .noVpn
+    }
+}
+
+/// The network path the phone uses now, or nil when the system named none in time. The monitor has to be started: the
+/// `currentPath` of a monitor that was never started always reads "no network".
+private func currentPath(within seconds: TimeInterval) async -> NWPath? {
+    await withCheckedContinuation { continuation in
+        let monitor = NWPathMonitor()
+        let queue = DispatchQueue(label: "demo.path.read")
+        let once = OnceResume(continuation, monitor)
+        monitor.pathUpdateHandler = { once.finish($0) }
+        monitor.start(queue: queue)
+        queue.asyncAfter(deadline: .now() + seconds) { once.finish(nil) }
     }
 }
 
@@ -199,19 +238,19 @@ struct DemoVpnProbe: SDKActiveVpnProbe {
 private final class OnceResume: @unchecked Sendable {
     private let lock = NSLock()
     private var done = false
-    private let continuation: CheckedContinuation<SDKVpnReading, Never>
+    private let continuation: CheckedContinuation<NWPath?, Never>
     private let monitor: NWPathMonitor
 
-    init(_ continuation: CheckedContinuation<SDKVpnReading, Never>, _ monitor: NWPathMonitor) {
+    init(_ continuation: CheckedContinuation<NWPath?, Never>, _ monitor: NWPathMonitor) {
         self.continuation = continuation
         self.monitor = monitor
     }
 
-    func finish(_ reading: SDKVpnReading) {
+    func finish(_ path: NWPath?) {
         lock.lock(); defer { lock.unlock() }
         guard !done else { return }
         done = true
         monitor.cancel()
-        continuation.resume(returning: reading)
+        continuation.resume(returning: path)
     }
 }

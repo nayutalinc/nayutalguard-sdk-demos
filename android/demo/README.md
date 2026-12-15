@@ -20,14 +20,14 @@ Gradle itself is vendored — use the included `./gradlew`, no separate install.
 
 ## 1. Get the SDK artifact
 
-`nayutal-sdk-1.16.0.aar` comes from one of two places, and the bytes are the same:
+`nayutal-sdk-1.17.0.aar` comes from one of two places, and the bytes are the same:
 
 - the SDK package Nayutal handed you with your integration (the usual path), or
-- the assets of the **sdk-v1.16.0** GitHub release, if your integration includes
+- the assets of the **sdk-v1.17.0** GitHub release, if your integration includes
   access to the `nayutalguard` repository (the page is not public):
 
 ```text
-https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.16.0
+https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.17.0
 ```
 
 Either way, verify the file against the published hash table in step 2 before
@@ -39,13 +39,13 @@ The release notes publish a SHA-256 for every artifact. Check the file you
 downloaded against the value on that page:
 
 ```bash
-shasum -a 256 nayutal-sdk-1.16.0.aar
+shasum -a 256 nayutal-sdk-1.17.0.aar
 ```
 
-Expected for `nayutal-sdk-1.16.0.aar`:
+Expected for `nayutal-sdk-1.17.0.aar`:
 
 ```text
-954c26dfc5c894038507ee3e7306b3c118ba3fb5cc51a832e558198200c64c0d
+9f2195d5bba63cc04c23603cac10b0595aea6b2514b7d52d94b85f30533604b4
 ```
 
 If it does not match, stop and tell us. Do not build against it.
@@ -54,7 +54,7 @@ If it does not match, stop and tell us. Do not build against it.
 
 ```bash
 mkdir -p libs
-cp /path/to/nayutal-sdk-1.16.0.aar libs/
+cp /path/to/nayutal-sdk-1.17.0.aar libs/
 ```
 
 `libs/*.aar` is gitignored on purpose: the artifact is downloaded and verified,
@@ -76,7 +76,7 @@ NAYUTAL_API_KEY=your-key-here
 ```
 
 The endpoint defaults to production, `https://api.nayutalguard.com/`. To use the
-test host Nayutal gives you, override it the same way. SDK 1.16.0 accepts no
+test host Nayutal gives you, override it the same way. SDK 1.17.0 accepts no
 other host:
 
 ```bash
@@ -97,9 +97,14 @@ adb shell am start -n com.nayutal.sdkdemo/.MainActivity
 ```
 
 Tap **Run Scan**. The result block starts with the schema the SDK returned —
-`schema 1.8.0` for this release — followed by one section per mechanism.
+`schema 1.9.0` for this release — followed by one section per mechanism.
 
 The demo also shows the host side of the current API: a missing key surfaces as `NayutalConfigurationException` and no scan runs, `feeds` reports each feed's state, findings that did not measure show their status and reason (a D2 check held behind a sign-in page reports `captive_portal`), and `observations` such as `weak_key:<host>` are printed without changing any severity.
+
+New with SDK 1.17.0, both in `FindingText.kt`:
+
+- A DNS check (D2) in a scan that got no answer from outside the network reads `UNAVAILABLE` with the reason `no_outside_answer`. The demo shows it as "could not check", neither a threat nor a pass, and prints what the check saw as observations. This finding can arrive up to 20 seconds after the scan starts.
+- A certificate threat (D3) says whether the refused certificate names the site, in `certificateNamesSite`. The demo prints all three values. `null` means that the certificate's names could not be read: treat it as a certificate that names the site, never as `false`.
 
 Its SDK configuration, in `DemoSdkConfig.kt`, also writes out the three optional fields added in 1.8.0: `dnsBaseline` at the SDK's built-in values, `certificateCheck` left on, and a `requestHeaders` provider that adds one fixed test header, `X-Demo-Client`, to the SDK's calls to the base URL and the feed URL. The network section prints the DNS baseline each scan used. Naming a baseline differs from leaving the field unset in one way: a named server that is the phone's own DNS server is not queried in that scan.
 
