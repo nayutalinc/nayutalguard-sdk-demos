@@ -116,7 +116,7 @@ xcodebuild -project SDKDemo.xcodeproj -scheme SDKDemo \
 
 デモは現行 API のホスト側の使い方も示します。キーがない場合は `NayutalConfigurationError` として通知されてスキャンは実行されません。`feeds` は各フィードの状態を報告します。測定できなかった検出は状態と理由を表示します（サインインページの背後で保留された D2 は `captive_portal` を報告します）。`weak_key:<host>` のような `observations` は、深刻度を変えずにそのまま表示します。ホストの `SDKActiveVpnProbe` は `vpnReading()` を実装し、読み取りに失敗した場合は `.noVpn` ではなく `.unknown` を返します。
 
-SDK 1.18.0 で、このデモの呼び出し方に変更はありません。追加された項目（`tunnels`、`exitOperator`、`networkHeld`）は、iOS では常に `nil` です。
+SDK 1.18.0 でも、このデモが SDK を呼び出す方法は変わりません。追加された項目（`tunnels`、`exitOperator`、`networkHeld`）は、iOS では常に `nil` です。
 
 SDK 1.17.0 で加わった次の 3 点は、すべて `Sources/DemoScan.swift` にあります。
 

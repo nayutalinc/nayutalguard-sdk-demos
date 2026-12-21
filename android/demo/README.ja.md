@@ -94,8 +94,8 @@ adb shell am start -n com.nayutal.sdkdemo/.MainActivity
 
 SDK 1.18.0 で新しく加わったのは次の 2 点です。
 
-- VPN がオンのとき、このアプリが VPN の内側にない場合、またはそれを読み取れない場合、乗っ取りを検出しなかった DNS チェック（D2）は `UNAVAILABLE`、理由 `host outside the VPN` となります。デモはこれを「確認できなかった」と表示し、脅威とも合格とも扱いません（`FindingText.kt`）。
-- `DemoSdkConfig.kt` では、初期状態でオフの `describeOwnVpn` を有効にしています。これにより、VPN チェック（D1）はオンになっている VPN を一覧で示し（`tunnels`）、出口のチェック（D4）は出口のネットワーク事業者を示し（`exitOperator`）、ネットワークのセクションには `networkHeld` が表示されます。`networkHeld` が `true` でない限り、VPN の行から何も判断しないでください。VPN のアドレス、DNS サーバー、プロキシは画面に表示しません。
+- VPN がオンで、このアプリが VPN の内側にない場合、または内側かどうかを読み取れない場合、乗っ取りを検出しなかった DNS チェック（D2）は `UNAVAILABLE`、理由 `host outside the VPN` となります。デモはこれを「確認できなかった」と表示し、脅威とも合格とも扱いません（`FindingText.kt`）。
+- `DemoSdkConfig.kt` では、初期状態でオフの `describeOwnVpn` を有効にしています。これにより、VPN チェック（D1）はオンになっている VPN を一覧で示し（`tunnels`）、出口のチェック（D4）は出口のネットワーク事業者を示し（`exitOperator`）、ネットワークのセクションには `networkHeld` が表示されます。`networkHeld` が `true` でない場合は、VPN の行をもとに判断しないでください。VPN のアドレス、DNS サーバー、プロキシは画面に表示しません。
 
 SDK 1.17.0 で加わった次の 2 点は、どちらも `FindingText.kt` にあります。
 
