@@ -170,6 +170,8 @@ class MainActivity : Activity() {
         // The baseline the DNS check compared against on this network (addresses and endpoint only); whether the
         // check ran is the D2 finding's status, below.
         r.networkContext.dnsBaseline?.let { appendLine("dns baseline: ${it.udpServers.joinToString()} + ${it.dohEndpoint}") }
+        // SDK 1.18.0 (describeOwnVpn): decide nothing from the VPN lines below unless this is true.
+        appendLine("networkHeld=${r.networkHeld}")
         for (f in r.findings) {
             appendLine()
             append(findingText(f))

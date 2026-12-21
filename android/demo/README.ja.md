@@ -1,4 +1,4 @@
-<!-- en-source: android/demo/README.md sha256:85587fe31eac288a7baf9a009dfca39319917516527cb8ecf56b996cff4c85f4 -->
+<!-- en-source: android/demo/README.md sha256:375c56ad39516da3b1895f8d538d34dcc4c86533ab84638fc8b57e8fd9a04636 -->
 # NayutalGuard SDK — Android デモ
 
 English: [README.md](README.md)
@@ -19,13 +19,13 @@ Gradle 本体は同梱しています。付属の `./gradlew` を使ってくだ
 
 ## 1. SDK の成果物を入手する
 
-`nayutal-sdk-1.17.0.aar` の入手先は次の 2 つのいずれかで、内容は同じバイト列です。
+`nayutal-sdk-1.18.0.aar` の入手先は次の 2 つのいずれかで、内容は同じバイト列です。
 
 - 組み込みの際に Nayutal からお渡しした SDK パッケージ（通常はこちらです）
-- **sdk-v1.17.0** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
+- **sdk-v1.18.0** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
 
 ```text
-https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.17.0
+https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.18.0
 ```
 
 いずれの場合も、組み込む前に手順 2 で公開されているハッシュ値の一覧表と照合してください。
@@ -35,13 +35,13 @@ https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.17.0
 リリースノートには成果物ごとに SHA-256 を掲載しています。ダウンロードしたファイルをそのページの値と照合してください。
 
 ```bash
-shasum -a 256 nayutal-sdk-1.17.0.aar
+shasum -a 256 nayutal-sdk-1.18.0.aar
 ```
 
-`nayutal-sdk-1.17.0.aar` の期待値:
+`nayutal-sdk-1.18.0.aar` の期待値:
 
 ```text
-9f2195d5bba63cc04c23603cac10b0595aea6b2514b7d52d94b85f30533604b4
+d48ea3035fe6b55f4de08cab17b78defd03c43624021db7c1f1cede09ec81e0c
 ```
 
 一致しない場合は作業を止めて、私たちにご連絡ください。その成果物に対してビルドしないでください。
@@ -50,7 +50,7 @@ shasum -a 256 nayutal-sdk-1.17.0.aar
 
 ```bash
 mkdir -p libs
-cp /path/to/nayutal-sdk-1.17.0.aar libs/
+cp /path/to/nayutal-sdk-1.18.0.aar libs/
 ```
 
 `libs/*.aar` は意図的に gitignore しています。成果物はダウンロードして検証するものであり、コミットするものではありません。
@@ -69,7 +69,7 @@ cp /path/to/nayutal-sdk-1.17.0.aar libs/
 NAYUTAL_API_KEY=your-key-here
 ```
 
-接続先は既定で本番環境の `https://api.nayutalguard.com/` です。Nayutal からお渡しするテスト用のホストを使う場合は、同じ方法で上書きしてください。SDK 1.17.0 はこれ以外のホストを受け付けません。
+接続先は既定で本番環境の `https://api.nayutalguard.com/` です。Nayutal からお渡しするテスト用のホストを使う場合は、同じ方法で上書きしてください。SDK 1.18.0 はこれ以外のホストを受け付けません。
 
 ```bash
 -PNAYUTAL_BASE_URL=https://<base-url-you-received>/
@@ -88,11 +88,16 @@ NAYUTAL_API_KEY=your-key-here
 adb shell am start -n com.nayutal.sdkdemo/.MainActivity
 ```
 
-**Run Scan** をタップしてください。結果ブロックの先頭には SDK が返したスキーマ（このリリースでは `schema 1.9.0`）が表示され、その後に検出機構ごとのセクションが続きます。
+**Run Scan** をタップしてください。結果ブロックの先頭には SDK が返したスキーマ（このリリースでは `schema 1.10.0`）が表示され、その後に検出機構ごとのセクションが続きます。
 
 デモは現行 API のホスト側の使い方も示します。キーがない場合は `NayutalConfigurationException` として通知されてスキャンは実行されません。`feeds` は各フィードの状態を報告します。測定できなかった検出は状態と理由を表示します（サインインページの背後で保留された D2 は `captive_portal` を報告します）。`weak_key:<host>` のような `observations` は、深刻度を変えずにそのまま表示します。
 
-SDK 1.17.0 で新しく加わった次の 2 点は、どちらも `FindingText.kt` にあります。
+SDK 1.18.0 で新しく加わったのは次の 2 点です。
+
+- VPN がオンのとき、このアプリが VPN の内側にない場合、またはそれを読み取れない場合、乗っ取りを検出しなかった DNS チェック（D2）は `UNAVAILABLE`、理由 `host outside the VPN` となります。デモはこれを「確認できなかった」と表示し、脅威とも合格とも扱いません（`FindingText.kt`）。
+- `DemoSdkConfig.kt` では、初期状態でオフの `describeOwnVpn` を有効にしています。これにより、VPN チェック（D1）はオンになっている VPN を一覧で示し（`tunnels`）、出口のチェック（D4）は出口のネットワーク事業者を示し（`exitOperator`）、ネットワークのセクションには `networkHeld` が表示されます。`networkHeld` が `true` でない限り、VPN の行から何も判断しないでください。VPN のアドレス、DNS サーバー、プロキシは画面に表示しません。
+
+SDK 1.17.0 で加わった次の 2 点は、どちらも `FindingText.kt` にあります。
 
 - ネットワークの外部からの応答がなかったスキャンでは、DNS チェック（D2）は `UNAVAILABLE`、理由 `no_outside_answer` となります。デモはこれを「確認できなかった」と表示し、脅威とも合格とも扱いません。チェックが見たものは observations として表示します。この検出は、スキャン開始から最長 20 秒後に届くことがあります。
 - 証明書の脅威（D3）は、拒否した証明書がサイトの名前を含むかどうかを `certificateNamesSite` で示します。デモは 3 つの値をすべて表示します。`null` は証明書の名前を読めなかったことを意味します。サイトの名前を含む証明書として扱い、`false` とはみなさないでください。

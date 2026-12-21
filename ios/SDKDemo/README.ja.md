@@ -1,4 +1,4 @@
-<!-- en-source: ios/SDKDemo/README.md sha256:293cd0df6cfdf25c2036e3431fab13b85e655a2b651678568e72698a7e395453 -->
+<!-- en-source: ios/SDKDemo/README.md sha256:ef302888666e14da6f6cc9737361f447568e920b8eed0271a45735a2fc028ce7 -->
 # NayutalGuard SDK — iOS デモ
 
 English: [README.md](README.md)
@@ -20,14 +20,14 @@ Xcode プロジェクトはコミットせず、`project.yml` から生成しま
 
 ## 1. SDK の成果物を入手する
 
-デモは静的形式 `NayutalSDK-1.17.0-static.xcframework.zip` を使います。入手先は次の 3 つのいずれかで、内容は同じバイト列です。
+デモは静的形式 `NayutalSDK-1.18.0-static.xcframework.zip` を使います。入手先は次の 3 つのいずれかで、内容は同じバイト列です。
 
 - 組み込みの際に Nayutal からお渡しした SDK パッケージ
-- `https://docs.nayutalguard.com/downloads/sdk/1.17.0/`（`SHA256SUMS` も同じ場所にあります）
-- **sdk-v1.17.0** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
+- `https://docs.nayutalguard.com/downloads/sdk/1.18.0/`（`SHA256SUMS` も同じ場所にあります）
+- **sdk-v1.18.0** の GitHub リリースのアセット。お客様の組み込みに `nayutalguard` リポジトリへのアクセスが含まれている場合に利用できます（このページは公開されていません）。
 
 ```text
-https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.17.0
+https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.18.0
 ```
 
 いずれの場合も、組み込む前に手順 2 で公開されているハッシュ値の一覧表と照合してください。
@@ -37,14 +37,14 @@ https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.17.0
 リリースノートには成果物ごとに SHA-256 を掲載しています。ダウンロードしたファイルをそのページの値と照合してください。ドキュメントサイトからダウンロードした場合は `SHA256SUMS` とも照合してください。
 
 ```bash
-shasum -a 256 NayutalSDK-1.17.0-static.xcframework.zip
-grep ' NayutalSDK-1.17.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c -
+shasum -a 256 NayutalSDK-1.18.0-static.xcframework.zip
+grep ' NayutalSDK-1.18.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c -
 ```
 
-`NayutalSDK-1.17.0-static.xcframework.zip` の期待値:
+`NayutalSDK-1.18.0-static.xcframework.zip` の期待値:
 
 ```text
-e07dda446a62c56a1308a881bf2954d19fe711ad9ca34ad9dc467aaaf8e1b86e
+53314e34dcf580bde84fcdda90615ab05f7800fcd46777f5a7c9afeba67f355c
 ```
 
 一致しない場合は作業を止めて、私たちにご連絡ください。その成果物に対してビルドしないでください。
@@ -53,7 +53,7 @@ e07dda446a62c56a1308a881bf2954d19fe711ad9ca34ad9dc467aaaf8e1b86e
 
 ```bash
 mkdir -p Frameworks
-unzip NayutalSDK-1.17.0-static.xcframework.zip -d Frameworks/
+unzip NayutalSDK-1.18.0-static.xcframework.zip -d Frameworks/
 ```
 
 `Frameworks/NayutalSDK.xcframework` ができていれば完了です。このパスは意図的に gitignore しています。成果物はダウンロードして検証するものであり、コミットするものではありません。
@@ -69,7 +69,7 @@ INTEGRATION.md の手順です。`project.yml` と `Sources/` がこれを実行
 - フレームワークの中で SDK を import するすべてのファイルで、どちらの言語モードでも `internal import NayutalSDK` を使い、公開する宣言には SDK の型を使わないでください。同じフレームワークの別のファイルに通常の `import NayutalSDK` があると、ビルドが失敗します（"ambiguous implicit access level"）。このデモでは `Sources/` の 2 つのファイルがそうしており、アプリから見えるのは `DemoScan` と文字列だけです。
 - 静的にリンクすると SDK のコードはお客様のフレームワークのバイナリの一部になるため、フレームワーク自身の `PrivacyInfo.xcprivacy` に SDK の項目を含める必要があります。項目はファイルの最上位の辞書の中に入れます。ファイルはフレームワークのターゲットに属し（Xcode の App Privacy ファイルテンプレートで作成します）、フレームワークのバンドルの直下に置かれます。このデモでは `Sources/PrivacyInfo.xcprivacy` で、INTEGRATION.md から写しています。
 
-SDK をアプリ自身に埋め込む場合は動的形式 `NayutalSDK-1.17.0.xcframework.zip` を使い、アプリのターゲットで Embed & Sign にします。INTEGRATION.md の iOS のセクションで説明しています。
+SDK をアプリ自身に埋め込む場合は動的形式 `NayutalSDK-1.18.0.xcframework.zip` を使い、アプリのターゲットで Embed & Sign にします。INTEGRATION.md の iOS のセクションで説明しています。
 
 ## 4. API キーを渡す
 
@@ -86,7 +86,7 @@ NAYUTAL_BASE_URL = https:/$()/<base-url-you-received>/
 NAYUTAL_API_KEY = your-key-here
 ```
 
-本番環境のホスト `https://api.nayutalguard.com/` か、Nayutal からお渡しするテスト用のホストを使ってください。SDK 1.17.0 はこれ以外のホストを受け付けません。
+本番環境のホスト `https://api.nayutalguard.com/` か、Nayutal からお渡しするテスト用のホストを使ってください。SDK 1.18.0 はこれ以外のホストを受け付けません。
 
 URL の中の `$()` は誤植ではありません。Xcode が `//` をコメントの始まりとして読んでしまうのを防いでいます。値はビルド時に `Info.plist` に流し込まれ、起動時に読み取られるため、キーがソースコードに現れることはありません。
 
@@ -112,11 +112,13 @@ xcodebuild -project SDKDemo.xcodeproj -scheme SDKDemo \
   -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-**Run Scan** をタップしてください。結果ブロックの先頭には SDK が返したスキーマ（このリリースでは `schema 1.9.0`）が表示され、その後に検出機構ごとのセクションが続きます。iOS では証明書ストアの確認（D7）が `SKIPPED` と表示されます。プラットフォームが証明書ストアの列挙手段を提供していないためで、SDK は推測せずにその旨を報告します。
+**Run Scan** をタップしてください。結果ブロックの先頭には SDK が返したスキーマ（このリリースでは `schema 1.10.0`）が表示され、その後に検出機構ごとのセクションが続きます。iOS では証明書ストアの確認（D7）が `SKIPPED` と表示されます。プラットフォームが証明書ストアの列挙手段を提供していないためで、SDK は推測せずにその旨を報告します。
 
 デモは現行 API のホスト側の使い方も示します。キーがない場合は `NayutalConfigurationError` として通知されてスキャンは実行されません。`feeds` は各フィードの状態を報告します。測定できなかった検出は状態と理由を表示します（サインインページの背後で保留された D2 は `captive_portal` を報告します）。`weak_key:<host>` のような `observations` は、深刻度を変えずにそのまま表示します。ホストの `SDKActiveVpnProbe` は `vpnReading()` を実装し、読み取りに失敗した場合は `.noVpn` ではなく `.unknown` を返します。
 
-SDK 1.17.0 で新しく加わった次の 3 点は、すべて `Sources/DemoScan.swift` にあります。
+SDK 1.18.0 で、このデモの呼び出し方に変更はありません。追加された項目（`tunnels`、`exitOperator`、`networkHeld`）は、iOS では常に `nil` です。
+
+SDK 1.17.0 で加わった次の 3 点は、すべて `Sources/DemoScan.swift` にあります。
 
 - ネットワークの外部からの応答がなかったスキャンでは、DNS チェック（D2）は `UNAVAILABLE`、理由 `no_outside_answer` となります。デモはこれを「確認できなかった」と表示し、脅威とも合格とも扱いません。チェックが見たものは observations として表示します。この検出は、スキャン開始から最長 20 秒後に届くことがあります。
 - 証明書の脅威（D3）は、拒否した証明書がサイトの名前を含むかどうかを `certificateNamesSite` で示します。デモは 3 つの値をすべて表示します。`nil` は証明書の名前を読めなかったことを意味します。サイトの名前を含む証明書として扱い、`false` とはみなさないでください。

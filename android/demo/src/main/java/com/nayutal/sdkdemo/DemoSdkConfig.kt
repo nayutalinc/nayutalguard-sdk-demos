@@ -4,8 +4,9 @@ import com.nayutal.sdk.DnsBaseline
 import com.nayutal.sdk.NayutalSdkConfig
 
 /**
- * The configuration this demo hands the SDK. Only [baseUrl] and [apiKey] are required; the three fields below are
- * optional (SDK 1.8.0) and are written out so an integrator can see them. Its unit test reads this function back.
+ * The configuration this demo hands the SDK. Only [baseUrl] and [apiKey] are required; the fields below are optional
+ * (three from SDK 1.8.0, `describeOwnVpn` from 1.18.0) and are written out so an integrator can see them. Its unit test
+ * reads this function back.
  */
 fun demoSdkConfig(baseUrl: String, apiKey: String) = NayutalSdkConfig(
     baseUrl = baseUrl,
@@ -25,4 +26,8 @@ fun demoSdkConfig(baseUrl: String, apiKey: String) = NayutalSdkConfig(
     // Headers the SDK adds to its calls to baseUrl and the feed URL only, never to another host. Authorization and
     // X-API-Key stay the SDK's own. A fixed, non-identifying test header: a real host would send its own token here.
     requestHeaders = { mapOf("X-Demo-Client" to "nayutal-sdk-demo") },
+    // Off by default. On, the SDK describes the VPNs that are on (Finding.tunnels), names the exit's network operator
+    // (Finding.exitOperator) and says whether the network stayed the same for the whole scan (networkHeld). The values
+    // stay in the result: the SDK neither logs nor sends them. Leave it off unless your app uses them.
+    describeOwnVpn = true,
 )

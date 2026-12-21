@@ -40,6 +40,11 @@ class DemoSdkConfigTest {
         assertTrue(baseline.dohEndpoint, baseline.dohEndpoint.startsWith("https://"))
     }
 
+    @Test fun `the demo asks the SDK to describe a running VPN`() {
+        // Off by default in the SDK: without it, tunnels, exitOperator and networkHeld are null and the demo shows none.
+        assertTrue("the demo configuration reads describeOwnVpn true", config.describeOwnVpn)
+    }
+
     @Test fun `the endpoint and key are the ones the app passes in`() {
         assertEquals("https://api.nayutalguard.com/", config.baseUrl)
         assertEquals("test-key", config.apiKey)

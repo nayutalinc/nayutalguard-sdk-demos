@@ -24,15 +24,15 @@ there is no stale `.pbxproj` to merge.
 
 ## 1. Get the SDK artifact
 
-The demo uses the static form, `NayutalSDK-1.17.0-static.xcframework.zip`. It comes from one of three places, and the bytes are the same:
+The demo uses the static form, `NayutalSDK-1.18.0-static.xcframework.zip`. It comes from one of three places, and the bytes are the same:
 
 - the SDK package Nayutal handed you with your integration,
-- `https://docs.nayutalguard.com/downloads/sdk/1.17.0/`, with its `SHA256SUMS`, or
-- the assets of the **sdk-v1.17.0** GitHub release, if your integration includes
+- `https://docs.nayutalguard.com/downloads/sdk/1.18.0/`, with its `SHA256SUMS`, or
+- the assets of the **sdk-v1.18.0** GitHub release, if your integration includes
   access to the `nayutalguard` repository (the page is not public):
 
 ```text
-https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.17.0
+https://github.com/nayutalinc/nayutalguard/releases/tag/sdk-v1.18.0
 ```
 
 Either way, verify the file against the published hash table in step 2 before
@@ -45,14 +45,14 @@ downloaded against the value on that page, and against `SHA256SUMS` if you
 downloaded it from the documentation site:
 
 ```bash
-shasum -a 256 NayutalSDK-1.17.0-static.xcframework.zip
-grep ' NayutalSDK-1.17.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c -
+shasum -a 256 NayutalSDK-1.18.0-static.xcframework.zip
+grep ' NayutalSDK-1.18.0-static.xcframework.zip$' SHA256SUMS | shasum -a 256 -c -
 ```
 
-Expected for `NayutalSDK-1.17.0-static.xcframework.zip`:
+Expected for `NayutalSDK-1.18.0-static.xcframework.zip`:
 
 ```text
-e07dda446a62c56a1308a881bf2954d19fe711ad9ca34ad9dc467aaaf8e1b86e
+53314e34dcf580bde84fcdda90615ab05f7800fcd46777f5a7c9afeba67f355c
 ```
 
 If it does not match, stop and tell us. Do not build against it.
@@ -61,7 +61,7 @@ If it does not match, stop and tell us. Do not build against it.
 
 ```bash
 mkdir -p Frameworks
-unzip NayutalSDK-1.17.0-static.xcframework.zip -d Frameworks/
+unzip NayutalSDK-1.18.0-static.xcframework.zip -d Frameworks/
 ```
 
 You should end up with `Frameworks/NayutalSDK.xcframework`. That path is
@@ -78,7 +78,7 @@ These are INTEGRATION.md's steps; `project.yml` and `Sources/` carry them out.
 - Use `internal import NayutalSDK`, in either language mode, in every file of your framework that imports it, and use none of its types in your public declarations. A plain `import NayutalSDK` in another file of the same framework fails the build ("ambiguous implicit access level"). Here: both files in `Sources/`; the app sees `DemoScan` and strings only.
 - Linked statically, the SDK's code becomes part of your framework's binary, so your framework's own `PrivacyInfo.xcprivacy` must carry the SDK's entries. They go inside the file's top-level dictionary. The file belongs to your framework target (create it with Xcode's App Privacy file template), which places it at the root of your framework's bundle. Here: `Sources/PrivacyInfo.xcprivacy`, copied from INTEGRATION.md.
 
-An app that embeds the SDK itself uses the dynamic form, `NayutalSDK-1.17.0.xcframework.zip`, with Embed & Sign in the app target; INTEGRATION.md's iOS section covers it.
+An app that embeds the SDK itself uses the dynamic form, `NayutalSDK-1.18.0.xcframework.zip`, with Embed & Sign in the app target; INTEGRATION.md's iOS section covers it.
 
 ## 4. Supply your API key
 
@@ -97,7 +97,7 @@ NAYUTAL_API_KEY = your-key-here
 ```
 
 Use `https://api.nayutalguard.com/`, the production host, or the test host
-Nayutal gives you. SDK 1.17.0 accepts no other host.
+Nayutal gives you. SDK 1.18.0 accepts no other host.
 
 The `$()` in the URL is not a typo — it stops Xcode from reading `//` as the
 start of a comment. The values flow into `Info.plist` at build time and are read
@@ -127,13 +127,15 @@ xcodebuild -project SDKDemo.xcodeproj -scheme SDKDemo \
 ```
 
 Tap **Run Scan**. The result block starts with the schema the SDK returned —
-`schema 1.9.0` for this release — followed by one section per mechanism. On iOS
+`schema 1.10.0` for this release — followed by one section per mechanism. On iOS
 the trust-store check (D7) reports `SKIPPED`: the platform provides no
 trust-store enumeration, and the SDK says so rather than guessing.
 
 The demo also shows the host side of the current API: a missing key surfaces as `NayutalConfigurationError` and no scan runs, `feeds` reports each feed's state, findings that did not measure show their status and reason (a D2 check held behind a sign-in page reports `captive_portal`), `observations` such as `weak_key:<host>` are printed without changing any severity, and a host `SDKActiveVpnProbe` implements `vpnReading()` so a read that fails answers `.unknown`, never `.noVpn`.
 
-New with SDK 1.17.0, all in `Sources/DemoScan.swift`:
+SDK 1.18.0 changes nothing in what this demo calls: the fields it adds (`tunnels`, `exitOperator`, `networkHeld`) are always `nil` on iOS.
+
+Since SDK 1.17.0, all in `Sources/DemoScan.swift`:
 
 - A DNS check (D2) in a scan that got no answer from outside the network reads `UNAVAILABLE` with the reason `no_outside_answer`. The demo shows it as "could not check", neither a threat nor a pass, and prints what the check saw as observations. This finding can arrive up to 20 seconds after the scan starts.
 - A certificate threat (D3) says whether the refused certificate names the site, in `certificateNamesSite`. The demo prints all three values. `nil` means that the certificate's names could not be read: treat it as a certificate that names the site, never as `false`.
