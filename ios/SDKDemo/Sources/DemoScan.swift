@@ -162,18 +162,21 @@ public final class DemoScan {
             s += "\(f.status.rawValue): \(f.statusReason ?? "-")\(reasonText(f.statusReason))\n"
         }
         // Non-threat observations: a host copies them into its own report; they never change a severity. On D3,
-        // weak_key:<host>; on a D2 check that reads no_outside_answer, the codes of what it saw, which are not a warning.
+        // weak_key:<host>; on a D2 check that reads no_outside_answer or
+        // "private answer not proved", the codes of what it saw, which are not a warning.
         for o in f.observations { s += "  observation: \(o)\n" }
         return s
     }
 
-    /// The demo's words for the two reasons that say why the DNS check (D2) gave no verdict on this network.
+    /// The demo's words for the three reasons that say why the DNS check (D2) gave no verdict on this network.
     private static func reasonText(_ reason: String?) -> String {
         switch reason {
         // A sign-in page was found: the check waits and runs once the sign-in completes.
         case "captive_portal": return " (held behind a sign-in page; not a threat, not a pass)"
         // SDK 1.17.0: nothing in this scan proved that the network leads outside, so the answers it gave prove nothing.
         case "no_outside_answer": return " (could not check: nothing outside this network answered; not a threat, not a pass)"
+        // SDK 1.19.0: only a site's certificate answered from outside, which does not prove the private address wrong.
+        case "private answer not proved": return " (could not check: a checked site was sent to a private address, and nothing in this scan proved that answer wrong; not a threat, not a pass)"
         default: return ""
         }
     }

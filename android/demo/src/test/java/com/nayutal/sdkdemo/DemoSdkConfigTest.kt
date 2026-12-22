@@ -2,6 +2,7 @@ package com.nayutal.sdkdemo
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -43,6 +44,13 @@ class DemoSdkConfigTest {
     @Test fun `the demo asks the SDK to describe a running VPN`() {
         // Off by default in the SDK: without it, tunnels, exitOperator and networkHeld are null and the demo shows none.
         assertTrue("the demo configuration reads describeOwnVpn true", config.describeOwnVpn)
+    }
+
+    @Test fun `the demo asks for neither the malware nor the smishing check`() {
+        // Each reads the phone and the first sends app hashes: an integrator copying this demo must choose them, not
+        // inherit them. Turning one on here is deliberate, with its permission and its words for the user.
+        assertNull(config.malwareCheck)
+        assertNull(config.smishingCheck)
     }
 
     @Test fun `the endpoint and key are the ones the app passes in`() {

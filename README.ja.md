@@ -1,4 +1,4 @@
-<!-- en-source: README.md sha256:7c1f7dfbff5c2eecaa18bfe8ed176bd0e7fee7d784dc1e586a731b4bec294459 -->
+<!-- en-source: README.md sha256:a485321eee85e5c1dea04189d3a9a091988d733077f5081462a75132fb28bf9d -->
 # NayutalGuard SDK — デモホスト
 
 English: [README.md](README.md)
@@ -7,32 +7,32 @@ English: [README.md](README.md)
 
 NayutalGuard SDK を組み込んだ最小限のホストアプリケーションを、プラットフォームごとに 1 つずつ用意しています。いずれも画面は 1 つ（スキャンボタンと、順次届く結果の表示）で、組み込みの全体像を示します。成果物をリンクする、ビルド時に認証情報を注入する、スキャンを実行する、イベントストリームを受け取る、という流れです。
 
-どちらのデモも **SDK 1.18.0** に対してビルドし、結果は **スキーマ 1.10.0** で表示します。
+どちらのデモも **SDK 1.19.0** に対してビルドし、結果は **スキーマ 1.11.0** で表示します。
 
 iOS デモは**静的** SDK を独自のフレームワーク `DemoScanKit` にリンクし、アプリはそのフレームワークを呼び出します。INTEGRATION.md の「Linking the static XCFramework」が説明している構成です。Xcode 27.0 以降が必要です。
 
-現行 API のホスト側の使い方（初期化の失敗、フィードの状態、測定できなかった理由、observations、1.8.0 で追加された任意の設定項目：DNS の基準、有効のままの証明書チェック、リクエストヘッダープロバイダー）も示します。1.18.0 で新しく加わったのは、Android の 2 点です。DNS チェックが VPN の内側のアプリについて判定できないときの理由 `host outside the VPN` と、オンになっている VPN の情報を結果に加える設定 `describeOwnVpn` です。1.17.0 で加わったのは、DNS チェックが判定を出さないときの理由 `no_outside_answer`、拒否した証明書がサイトの名前を含むかどうかを示す `certificateNamesSite`、そして iOS でネットワークが変わった後にもう一度測定する `refreshEnvironment` です。
+現行 API のホスト側の使い方（初期化の失敗、フィードの状態、測定できなかった理由、observations、1.8.0 で追加された任意の設定項目：DNS の基準、有効のままの証明書チェック、リクエストヘッダープロバイダー）も示します。1.19.0 で新しく加わったのは、チェック対象のサイトにプライベートアドレスの応答があり、それが誤りであることをスキャンが証明できなかったときの理由 `private answer not proved` です。SDK のマルウェアのチェックとスミッシングのチェック（Android、初期状態はオフ）は、このデモでは有効にしていません。1.18.0 で加わったのは、Android の 2 点です。DNS チェックが VPN の内側のアプリについて判定できないときの理由 `host outside the VPN` と、オンになっている VPN の情報を結果に加える設定 `describeOwnVpn` です。1.17.0 で加わったのは、DNS チェックが判定を出さないときの理由 `no_outside_answer`、拒否した証明書がサイトの名前を含むかどうかを示す `certificateNamesSite`、そして iOS でネットワークが変わった後にもう一度測定する `refreshEnvironment` です。
 
 | デモ | プラットフォーム | 組み込む成果物 |
 |---|---|---|
-| [`android/demo`](android/demo/) | Android（Kotlin） | `libs/` に置いた `nayutal-sdk-1.18.0.aar` |
+| [`android/demo`](android/demo/) | Android（Kotlin） | `libs/` に置いた `nayutal-sdk-1.19.0.aar` |
 | [`ios/SDKDemo`](ios/SDKDemo/) | iOS（Swift、XcodeGen） | `Frameworks/` に置いた静的な `NayutalSDK.xcframework`（`DemoScanKit` にリンク） |
 
 ## 成果物
 
-SDK パッケージは Nayutal からお客様にお渡しします。成果物は `SHA256SUMS` ファイルとともに `https://docs.nayutalguard.com/downloads/sdk/1.18.0/` でも公開しています。使う前に、手元の成果物を公開されているハッシュ値と照合してください。1.18.0 の値は次のとおりです。
+SDK パッケージは Nayutal からお客様にお渡しします。成果物は `SHA256SUMS` ファイルとともに `https://docs.nayutalguard.com/downloads/sdk/1.19.0/` でも公開しています。使う前に、手元の成果物を公開されているハッシュ値と照合してください。1.19.0 の値は次のとおりです。
 
 | 成果物 | SHA-256 |
 |---|---|
-| `nayutal-sdk-1.18.0.aar` | `d48ea3035fe6b55f4de08cab17b78defd03c43624021db7c1f1cede09ec81e0c` |
-| `NayutalSDK-1.18.0.xcframework.zip` | `97cacf46c121e1d85adf6e06102e792e700adca22f50fa3ebc51b6452119f320` |
-| `NayutalSDK-1.18.0-static.xcframework.zip` | `53314e34dcf580bde84fcdda90615ab05f7800fcd46777f5a7c9afeba67f355c` |
+| `nayutal-sdk-1.19.0.aar` | `30d08f07b05c2046d73e361a7722f3d78f44ffe2e6686467099eb62175769928` |
+| `NayutalSDK-1.19.0.xcframework.zip` | `dee81358ad5c4015ebda5569627409623b4ca36e1b84363d5143ba41b819832a` |
+| `NayutalSDK-1.19.0-static.xcframework.zip` | `391d1daa3c5cdabb74d8a3d9ce266afe2a2d6d7a9837e80b619782d5339160f6` |
 
 ```bash
-shasum -a 256 nayutal-sdk-1.18.0.aar NayutalSDK-1.18.0-static.xcframework.zip
+shasum -a 256 nayutal-sdk-1.19.0.aar NayutalSDK-1.19.0-static.xcframework.zip
 ```
 
-iOS デモは静的形式の zip を使います。`NayutalSDK-1.18.0.xcframework.zip` は動的形式で、SDK をアプリ自身に埋め込む場合（Embed & Sign）に使います。
+iOS デモは静的形式の zip を使います。`NayutalSDK-1.19.0.xcframework.zip` は動的形式で、SDK をアプリ自身に埋め込む場合（Embed & Sign）に使います。
 
 各リリースの同じ一覧表は次のページで公開しています。
 **https://docs.nayutalguard.com/ja/release-notes/**

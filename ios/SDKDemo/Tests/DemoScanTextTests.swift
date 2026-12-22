@@ -27,6 +27,13 @@ final class DemoScanTextTests: XCTestCase {
         XCTAssertFalse(text.contains("no threats"), text)
     }
 
+    func testAPrivateAnswerNotProvedReadsAsCouldNotCheck_withWhatTheCheckSaw_andNoPass() {
+        let text = DemoScan.findingText(unmeasured(.d2, "private answer not proved", observations: ["private_ip_from_system:bank.example"]))
+        XCTAssertTrue(text.contains("UNAVAILABLE: private answer not proved (could not check: a checked site was sent to a private address, and nothing in this scan proved that answer wrong; not a threat, not a pass)"), text)
+        XCTAssertTrue(text.contains("observation: private_ip_from_system:bank.example"), text)
+        XCTAssertFalse(text.contains("no threats"), text)
+    }
+
     func testAHoldBehindASignInPageKeepsItsOwnWords() {
         let text = DemoScan.findingText(unmeasured(.d2, "captive_portal"))
         XCTAssertTrue(text.contains("UNAVAILABLE: captive_portal (held behind a sign-in page; not a threat, not a pass)"), text)

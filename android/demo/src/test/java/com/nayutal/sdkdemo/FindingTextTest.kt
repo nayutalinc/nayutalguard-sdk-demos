@@ -36,6 +36,13 @@ class FindingTextTest {
         assertFalse(text, text.contains("no threats"))
     }
 
+    @Test fun `a private answer not proved reads as could not check, with what the check saw and no pass`() {
+        val text = findingText(unmeasured(MechanismId.D2, "private answer not proved", listOf("private_ip_from_system:bank.example")))
+        assertTrue(text, text.contains("UNAVAILABLE: private answer not proved (could not check: a checked site was sent to a private address, and nothing in this scan proved that answer wrong; not a threat, not a pass)"))
+        assertTrue(text, text.contains("observation: private_ip_from_system:bank.example"))
+        assertFalse(text, text.contains("no threats"))
+    }
+
     @Test fun `a hold behind a sign-in page keeps its own words`() {
         val text = findingText(unmeasured(MechanismId.D2, "captive_portal"))
         assertTrue(text, text.contains("UNAVAILABLE: captive_portal (held behind a sign-in page; not a threat, not a pass)"))

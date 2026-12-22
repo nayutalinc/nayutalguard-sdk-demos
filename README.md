@@ -7,35 +7,35 @@ a single screen — a scan button and streaming results — showing the complete
 integration story: link the artifact, inject credentials at build time, run a
 scan, consume the event stream.
 
-Both demos build against **SDK 1.18.0** and print results in **schema 1.10.0**.
+Both demos build against **SDK 1.19.0** and print results in **schema 1.11.0**.
 
 The iOS demo links the **static** SDK into a framework of its own, `DemoScanKit`, and the app calls that framework: the case that INTEGRATION.md's "Linking the static XCFramework" describes. It needs Xcode 27.0 or later.
 
-They also show how a host uses the current API: init failure, feed state, could-not-measure reasons, observations, and the optional configuration fields added in 1.8.0 (a DNS baseline, the certificate check left on, a request-header provider). New with 1.18.0, on Android: the reason `host outside the VPN`, when the DNS check cannot speak for the apps inside a VPN; and `describeOwnVpn`, an option that describes the VPNs that are on. Since 1.17.0: the reason `no_outside_answer`, when the DNS check gives no verdict; `certificateNamesSite`, whether a refused certificate names the site; and on iOS `refreshEnvironment`, to measure again after a network change.
+They also show how a host uses the current API: init failure, feed state, could-not-measure reasons, observations, and the optional configuration fields added in 1.8.0 (a DNS baseline, the certificate check left on, a request-header provider). New with 1.19.0: the reason `private answer not proved`, when a checked site was answered with a private address and the scan could not prove it wrong. The SDK's malware and smishing checks (Android, off by default) are not turned on here. Since 1.18.0, on Android: the reason `host outside the VPN`, when the DNS check cannot speak for the apps inside a VPN; and `describeOwnVpn`, an option that describes the VPNs that are on. Since 1.17.0: the reason `no_outside_answer`, when the DNS check gives no verdict; `certificateNamesSite`, whether a refused certificate names the site; and on iOS `refreshEnvironment`, to measure again after a network change.
 
 | Demo | Platform | Consumes |
 |---|---|---|
-| [`android/demo`](android/demo/) | Android (Kotlin) | `nayutal-sdk-1.18.0.aar` in `libs/` |
+| [`android/demo`](android/demo/) | Android (Kotlin) | `nayutal-sdk-1.19.0.aar` in `libs/` |
 | [`ios/SDKDemo`](ios/SDKDemo/) | iOS (Swift, XcodeGen) | the static `NayutalSDK.xcframework` in `Frameworks/`, linked into `DemoScanKit` |
 
 ## The artifacts
 
 The SDK package is delivered to integrators by Nayutal, and the artifacts are also
-published, with a `SHA256SUMS` file, at `https://docs.nayutalguard.com/downloads/sdk/1.18.0/`.
+published, with a `SHA256SUMS` file, at `https://docs.nayutalguard.com/downloads/sdk/1.19.0/`.
 Verify the artifact you have against the published hashes before you use it; the
-values for 1.18.0 are:
+values for 1.19.0 are:
 
 | Artifact | SHA-256 |
 |---|---|
-| `nayutal-sdk-1.18.0.aar` | `d48ea3035fe6b55f4de08cab17b78defd03c43624021db7c1f1cede09ec81e0c` |
-| `NayutalSDK-1.18.0.xcframework.zip` | `97cacf46c121e1d85adf6e06102e792e700adca22f50fa3ebc51b6452119f320` |
-| `NayutalSDK-1.18.0-static.xcframework.zip` | `53314e34dcf580bde84fcdda90615ab05f7800fcd46777f5a7c9afeba67f355c` |
+| `nayutal-sdk-1.19.0.aar` | `30d08f07b05c2046d73e361a7722f3d78f44ffe2e6686467099eb62175769928` |
+| `NayutalSDK-1.19.0.xcframework.zip` | `dee81358ad5c4015ebda5569627409623b4ca36e1b84363d5143ba41b819832a` |
+| `NayutalSDK-1.19.0-static.xcframework.zip` | `391d1daa3c5cdabb74d8a3d9ce266afe2a2d6d7a9837e80b619782d5339160f6` |
 
 ```bash
-shasum -a 256 nayutal-sdk-1.18.0.aar NayutalSDK-1.18.0-static.xcframework.zip
+shasum -a 256 nayutal-sdk-1.19.0.aar NayutalSDK-1.19.0-static.xcframework.zip
 ```
 
-The iOS demo uses the static zip. `NayutalSDK-1.18.0.xcframework.zip` is the dynamic
+The iOS demo uses the static zip. `NayutalSDK-1.19.0.xcframework.zip` is the dynamic
 form, for an app that embeds the SDK itself (Embed & Sign).
 
 The same table for every release is published at
