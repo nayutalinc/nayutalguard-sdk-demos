@@ -6,6 +6,7 @@ import com.nayutal.sdk.api.MechanismId
 import com.nayutal.sdk.api.SdkSeverity
 import com.nayutal.sdk.api.SdkThreat
 import com.nayutal.sdk.api.ThreatCategory
+import com.nayutal.sdk.api.VpnTunnel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -35,6 +36,13 @@ class FindingTextTest {
         assertFalse(text, text.contains("no threats"))
     }
 
+    @Test fun `a private answer not proved reads as could not check, with what the check saw and no pass`() {
+        val text = findingText(unmeasured(MechanismId.D2, "private answer not proved", listOf("private_ip_from_system:bank.example")))
+        assertTrue(text, text.contains("UNAVAILABLE: private answer not proved (could not check: a checked site was sent to a private address, and nothing in this scan proved that answer wrong; not a threat, not a pass)"))
+        assertTrue(text, text.contains("observation: private_ip_from_system:bank.example"))
+        assertFalse(text, text.contains("no threats"))
+    }
+
     @Test fun `a hold behind a sign-in page keeps its own words`() {
         val text = findingText(unmeasured(MechanismId.D2, "captive_portal"))
         assertTrue(text, text.contains("UNAVAILABLE: captive_portal (held behind a sign-in page; not a threat, not a pass)"))
@@ -60,5 +68,40 @@ class FindingTextTest {
         val text = findingText(refusedCertificate(null, mechanism = MechanismId.D2))
         assertFalse(text, text.contains("certificateNamesSite"))
         assertEquals(1, text.lines().count { it.contains("a_code") })
+    }
+
+    @Test fun `a host outside the VPN reads as could not check, never as clean`() {
+        val text = findingText(unmeasured(MechanismId.D2, "host outside the VPN"))
+        assertTrue(text, text.contains("UNAVAILABLE: host outside the VPN (could not check: this app is outside the VPN, so this says nothing about the apps inside it; not a threat, not a pass)"))
+        assertFalse(text, text.contains("no threats"))
+    }
+
+    private fun clean(mechanism: MechanismId, tunnels: List<VpnTunnel>? = null, exitOperator: String? = null) = Finding(
+        mechanism = mechanism, status = FindingStatus.MEASURED, statusReason = null,
+        rawSeverity = SdkSeverity.NONE, rawScore = null, adjustedSeverity = SdkSeverity.NONE,
+        threats = emptyList(), tunnels = tunnels, exitOperator = exitOperator,
+    )
+
+    @Test fun `a described VPN is shown without its addresses, servers or proxy`() {
+        val text = findingText(clean(MechanismId.D1, tunnels = listOf(VpnTunnel(interfaceName = "tun0",
+            addresses = listOf("100.64.0.7/32"), dnsServers = listOf("100.100.100.100"),
+            httpProxies = listOf("proxy.example:8080"), hostInside = true, ownNetworkOnly = null))))
+        assertTrue(text, text.contains("vpn: tun0 hostInside=true ownNetworkOnly=null"))
+        for (value in listOf("100.64.0.7", "100.100.100.100", "proxy.example")) assertFalse(text, text.contains(value))
+    }
+
+    @Test fun `no VPN on and VPNs not read are different lines`() {
+        val none = findingText(clean(MechanismId.D1, tunnels = emptyList()))
+        val unread = findingText(clean(MechanismId.D1, tunnels = null))
+        assertTrue(none, none.contains("vpn: none on"))
+        assertTrue(unread, unread.contains("vpn: not read"))
+        // The description belongs to the VPN check only.
+        val dns = findingText(clean(MechanismId.D2))
+        assertFalse(dns, dns.contains("vpn:"))
+    }
+
+    @Test fun `the exit's operator is shown when the SDK names it`() {
+        assertTrue(findingText(clean(MechanismId.D4, exitOperator = "Example Net")).contains("exit operator: Example Net"))
+        assertFalse(findingText(clean(MechanismId.D4)).contains("exit operator"))
     }
 }
